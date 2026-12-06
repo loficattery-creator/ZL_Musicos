@@ -3,6 +3,8 @@ name: Build Android APK (Taiwan Traditional Chinese branch)
 on:
   push:
     branches: [master, dev, feature/remove-app-update-traditional-chinese]
+  pull_request:
+    branches: [master]
   workflow_dispatch:
 
 permissions:
