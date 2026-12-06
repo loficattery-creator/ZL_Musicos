@@ -13,10 +13,10 @@ interface Props {
 
 const TVLyricStage = ({ previous, current, translation, next, style }: Props) => (
   <View style={[styles.root, style]}>
-    {previous ? <TVText variant="sectionTitle" style={styles.prev} numberOfLines={1}>{previous}</TVText> : null}
-    <TVText variant="pageTitle" style={styles.current} numberOfLines={2}>{current}</TVText>
-    {translation ? <TVText variant="body" color={tvColors.primaryHigh} style={styles.translation} numberOfLines={1}>{translation}</TVText> : null}
-    {next ? <TVText variant="sectionTitle" style={styles.next} numberOfLines={1}>{next}</TVText> : null}
+    {previous ? <TVText preserveOriginal variant="sectionTitle" style={styles.prev} numberOfLines={1}>{previous}</TVText> : null}
+    <TVText preserveOriginal variant="pageTitle" style={styles.current} numberOfLines={2}>{current}</TVText>
+    {translation ? <TVText preserveOriginal variant="body" color={tvColors.primaryHigh} style={styles.translation} numberOfLines={1}>{translation}</TVText> : null}
+    {next ? <TVText preserveOriginal variant="sectionTitle" style={styles.next} numberOfLines={1}>{next}</TVText> : null}
   </View>
 )
 
