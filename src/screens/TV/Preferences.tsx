@@ -67,7 +67,7 @@ const PreferenceSwitchRow = memo(({
   nextFocusLeft,
   nextFocusRight,
 }: SwitchRowProps) => {
-  const statusText = enabled ? (item.onLabel ?? '已开启') : (item.offLabel ?? '已关闭')
+  const statusText = enabled ? (item.onLabel ?? '已開啟') : (item.offLabel ?? '已關閉')
   const handleFocusChange = useCallback((focused: boolean) => {
     if (focused) onFocusRow(groupId, item.key)
   }, [groupId, item.key, onFocusRow])
@@ -141,7 +141,6 @@ function TVPreferences({
   const showTouchBackButton = useSettingValue('tv.showTouchBackButton')
   const searchSystemIme = useSettingValue('tv.searchSystemIme')
   const rememberLastSource = useSettingValue('tv.rememberLastSource')
-  const autoCheckUpdate = useSettingValue('tv.autoCheckUpdate')
   const startupTab = resolveTVStartupTab(useSettingValue('tv.startupTab'))
   const fullscreenLyricSize = resolveTVFullscreenLyricSize(useSettingValue('tv.fullscreenLyricSize'))
 
@@ -151,8 +150,7 @@ function TVPreferences({
     'tv.showTouchBackButton': showTouchBackButton,
     'tv.searchSystemIme': searchSystemIme,
     'tv.rememberLastSource': rememberLastSource,
-    'tv.autoCheckUpdate': autoCheckUpdate,
-  }), [showPlayerSource, backgroundPlay, showTouchBackButton, searchSystemIme, rememberLastSource, autoCheckUpdate])
+  }), [showPlayerSource, backgroundPlay, showTouchBackButton, searchSystemIme, rememberLastSource])
 
   const flatKeys = useMemo(
     () => TV_PREFERENCE_GROUPS.flatMap(group => group.items.map(item => item.key)),
@@ -249,7 +247,7 @@ function TVPreferences({
     if (item.key === 'tv.themeMode' || item.key === 'tv.startupTab' || item.key === 'tv.fullscreenLyricSize') return
     const patch: Partial<LX.AppSetting> = { [item.key]: next }
     updateSetting(patch)
-    debugLog(`[偏好] ${item.title}: ${next ? '开启' : '关闭'}`)
+    debugLog(`[偏好] ${item.title}: ${next ? '開啟' : '關閉'}`)
   }, [])
 
   const handleSelectThemeMode = useCallback((nextMode: TVThemeMode) => {
@@ -257,21 +255,21 @@ function TVPreferences({
       'tv.themeMode': nextMode,
       'tv.playerLightTheme': nextMode === 'light',
     })
-    debugLog(`[偏好] 全局界面主题: ${nextMode}`)
+    debugLog(`[偏好] 全域性介面主題: ${nextMode}`)
   }, [])
 
   const handleSelectFullscreenLyricSize = useCallback((nextSize: TVFullscreenLyricSize) => {
     updateSetting({ 'tv.fullscreenLyricSize': nextSize })
-    debugLog(`[偏好] 全屏歌词字号: ${nextSize}`)
+    debugLog(`[偏好] 全屏歌詞字號: ${nextSize}`)
   }, [])
 
   const handleSelectStartupTab = useCallback((nextTab: TVStartupTab) => {
     updateSetting({ 'tv.startupTab': nextTab })
-    debugLog(`[偏好] 默认启动页: ${nextTab}`)
+    debugLog(`[偏好] 預設啟動頁: ${nextTab}`)
   }, [])
 
-  // 视口感知滚动：精确累加 groupWrap + groupList + row 坐标，首项滚回 y=0 保持页头完整露出；
-  // 每组首项向上滚入时以分组顶部为基准，避免把「操控与设备适配」「音源与启动」分组标题裁掉一半
+  // 視口感知滾動：精確累加 groupWrap + groupList + row 座標，首項滾回 y=0 保持頁頭完整露出；
+  // 每組首項向上滾入時以分組頂部為基準，避免把「操控與裝置適配」「音源與啟動」分組標題裁掉一半
   const scrollToItem = useCallback((groupId: string, itemKey: TVPreferenceKey) => {
     const scroller = scrollRef.current
     if (!scroller) return
@@ -345,7 +343,7 @@ function TVPreferences({
 
   const firstRowDownHandle = getThemePillHandle(themeMode) ?? getThemePillHandle('dark') ?? undefined
   const activeSystemHint = themeMode === 'system'
-    ? ` · 当前跟随系统：${palette.isLight ? '浅色' : '深色'}`
+    ? ` · 當前跟隨系統：${palette.isLight ? '淺色' : '深色'}`
     : ''
 
   const contentBody = (
@@ -360,7 +358,7 @@ function TVPreferences({
     >
         <View style={styles.header}>
           <TVText variant="pageTitle" style={styles.title}>功能偏好</TVText>
-          <TVText variant="body" color={palette.subtext} style={styles.subtitle}>按 OK 键立即切换选项，实时生效并自动保存</TVText>
+          <TVText variant="body" color={palette.subtext} style={styles.subtitle}>按 OK 鍵立即切換選項，即時生效並自動儲存</TVText>
         </View>
 
         {TV_PREFERENCE_GROUPS.map(group => (

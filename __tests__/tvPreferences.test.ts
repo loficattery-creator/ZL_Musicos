@@ -9,7 +9,6 @@ import {
   resolveTVStartupApiSource,
   resolveTVStartupTab,
   shouldAutoPauseOnBackground,
-  shouldRunStartupAutoUpdate,
   shouldShowTVPactModal,
 } from '../src/screens/TV/tvPreferences'
 import {
@@ -21,10 +20,10 @@ import {
   resolveEffectiveTVTheme,
 } from '../src/theme/tvPalette'
 
-test('偏好注册表：包含全部 9 项开关且 key 唯一无重复', () => {
+test('偏好注册表：包含全部 8 项开关且 key 唯一无重复', () => {
   const keys = TV_PREFERENCE_GROUPS.flatMap(group => group.items.map(item => item.key))
-  eq(keys.length, 9)
-  eq(new Set(keys).size, 9)
+  eq(keys.length, 8)
+  eq(new Set(keys).size, 8)
   eq(keys, [
     'tv.themeMode',
     'tv.fullscreenLyricSize',
@@ -34,7 +33,6 @@ test('偏好注册表：包含全部 9 项开关且 key 唯一无重复', () => 
     'tv.searchSystemIme',
     'tv.startupTab',
     'tv.rememberLastSource',
-    'tv.autoCheckUpdate',
   ])
 })
 
@@ -198,14 +196,4 @@ test('后台继续播放开关（Issue #16）：仅 TV 且关闭后台播放时�
   eq(shouldAutoPauseOnBackground(false, true), false)
 })
 
-test('TV 版权许可协议与冷启动自动更新门控（v1.9.28）', () => {
-  // 首次安装或升级后 tv.pactAccepted=false → 必弹版权协议
-  eq(shouldShowTVPactModal(false), true)
-  eq(shouldShowTVPactModal(true), false)
 
-  // 未同意协议前不跑自动更新；同意且开关开启且本轮未查才执行
-  eq(shouldRunStartupAutoUpdate({ pactAccepted: false, autoCheckUpdate: true, alreadyCheckedThisSession: false }), false)
-  eq(shouldRunStartupAutoUpdate({ pactAccepted: true, autoCheckUpdate: false, alreadyCheckedThisSession: false }), false)
-  eq(shouldRunStartupAutoUpdate({ pactAccepted: true, autoCheckUpdate: true, alreadyCheckedThisSession: true }), false)
-  eq(shouldRunStartupAutoUpdate({ pactAccepted: true, autoCheckUpdate: true, alreadyCheckedThisSession: false }), true)
-})

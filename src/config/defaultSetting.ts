@@ -1,7 +1,7 @@
 const defaultSetting: LX.AppSetting = {
   version: '2.0',
   'common.isAutoTheme': false,
-  'common.langId': null,
+  'common.langId': 'zh_tw',
   'common.apiSource': '',
   'common.tvRemovedSources': [] as string[],
   'common.tvUpdateAlertsOffMigrated': false,
@@ -13,8 +13,6 @@ const defaultSetting: LX.AppSetting = {
   'tv.showTouchBackButton': false,
   'tv.searchSystemIme': false,
   'tv.rememberLastSource': true,
-  'tv.autoCheckUpdate': true,
-  'tv.ignoredUpdateVersion': '',
   'tv.startupTab': 'home',
   'tv.pactAccepted': false,
   'common.sourceNameType': 'alias',
@@ -45,7 +43,7 @@ const defaultSetting: LX.AppSetting = {
   'player.isShowLyricTranslation': false,
   'player.isShowLyricRoma': false,
   'player.isShowNotificationImage': true,
-  'player.isS2t': false,
+  'player.isS2t': true,
   'player.isShowBluetoothLyric': false,
   'player.isShowBluetoothFullLyric': false,
 

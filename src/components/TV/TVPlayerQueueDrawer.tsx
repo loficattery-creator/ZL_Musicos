@@ -7,6 +7,7 @@ import { isTVDialogVisible } from './TVDialog'
 import { isTVPactModalVisible } from './TVPactModal'
 import TVText from './TVText'
 import { tvFont, tvSize } from '@/theme/tv'
+import { tranditionalize } from '@/utils/simplify-chinese-main'
 import { useTVTheme } from '@/theme/tvTheme'
 import { getMusicSubtitle, getSourceName } from '@/screens/TV/utils'
 
@@ -303,7 +304,7 @@ const TVPlayerQueueDrawer = ({
           <View style={styles.titleRow}>
             <TVText variant="sectionTitle" style={styles.title}>播放列表</TVText>
             <View style={[styles.countPill, { backgroundColor: palette.accentBg, borderColor: palette.accentBorder }]}>
-              <Text style={[styles.countText, { color: palette.accentText }]}>{queue.length} 首</Text>
+              <Text style={[styles.countText, { color: palette.accentText }]}>{queue.length} {tranditionalize('首')}</Text>
             </View>
           </View>
           <TVText variant="caption" color={palette.subtext} numberOfLines={1}>{subtitle}</TVText>
@@ -428,7 +429,7 @@ const TVPlayerQueueDrawer = ({
                     </TVText>
                   </View>
                   <Text style={[styles.metaText, { color: metaColor }]} numberOfLines={1}>
-                    {isPlaying ? '播放中' : (item.interval ? item.interval : getSourceName(item.source))}
+                    {tranditionalize(isPlaying ? '播放中' : (item.interval ? item.interval : getSourceName(item.source)))}
                   </Text>
                 </Pressable>
               )

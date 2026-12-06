@@ -221,7 +221,7 @@ function TVSinger({ componentId, payload }: Props) {
 
   useTVNavigationBack(componentId)
 
-  // 解析歌手身份并拉取详情（简介、头像、单曲/专辑数）
+  // 解析歌手身份並拉取詳情（簡介、頭像、單曲/專輯數）
   useEffect(() => {
     let alive = true
     setResolveError('')
@@ -244,7 +244,7 @@ function TVSinger({ componentId, payload }: Props) {
         if (!alive) return
         if (!found) {
           setResolving(false)
-          setResolveError(`未找到歌手「${payload.name}」的资料`)
+          setResolveError(`未找到歌手「${payload.name}」的資料`)
           return
         }
         resolvedBase = found
@@ -258,7 +258,7 @@ function TVSinger({ componentId, payload }: Props) {
         if (detail.musicCount) setSongTotal(prev => (prev > 0 ? prev : (detail.musicCount ?? 0)))
         if (detail.albumCount) setAlbumTotal(prev => (prev > 0 ? prev : (detail.albumCount ?? 0)))
       } catch {
-        // 详情接口偶发失败仍保留基础信息继续拉歌曲
+        // 詳情介面偶發失敗仍保留基礎資訊繼續拉歌曲
       } finally {
         if (alive) setResolving(false)
       }
@@ -267,7 +267,7 @@ function TVSinger({ componentId, payload }: Props) {
     return () => { alive = false }
   }, [payload])
 
-  // 加载歌手歌曲（支持最热 / 最新排序）
+  // 載入歌手歌曲（支持最熱 / 最新排序）
   useEffect(() => {
     if (!resolvedSinger.id) return
     let alive = true
@@ -296,7 +296,7 @@ function TVSinger({ componentId, payload }: Props) {
     return () => { alive = false }
   }, [resolvedSinger.id, resolvedSinger.source, sort])
 
-  // 预拉专辑列表（顺便同步精确专辑数）
+  // 預拉專輯列表（順便同步精確專輯數）
   useEffect(() => {
     if (!resolvedSinger.id) return
     const key = `${resolvedSinger.source}_${resolvedSinger.id}`
@@ -427,7 +427,7 @@ function TVSinger({ componentId, payload }: Props) {
     } catch { /* ignore */ }
   }
 
-  // 单击歌曲：仅将该首追加并播放，不把整张歌手歌单塞进播放列表
+  // 單擊歌曲：僅將該首追加並播放，不把整張歌手歌單塞進播放列表
   const handleAppendSingle = async(item: LX.Music.MusicInfoOnline) => {
     if (playingGuardRef.current) return
     playingGuardRef.current = true
@@ -458,7 +458,7 @@ function TVSinger({ componentId, payload }: Props) {
           onPress: () => { void handleToggleSongLove(item) },
         },
         {
-          label: '从此首起播全部',
+          label: '從此首起播全部',
           tone: 'dark',
           onPress: () => { void handlePlayAll(index) },
         },
@@ -553,11 +553,11 @@ function TVSinger({ componentId, payload }: Props) {
   const hasContentTarget = activeTab === 'songs' ? hasSongRows : activeTab === 'albums' ? hasAlbumCards : true
 
   const statsParts: string[] = []
-  if (songTotal > 0) statsParts.push(`单曲数：${songTotal}`)
-  if (albumTotal > 0) statsParts.push(`专辑数：${albumTotal}`)
-  statsParts.push(`来源：${getSourceName(resolvedSinger.source as TVSingerSource)}`)
+  if (songTotal > 0) statsParts.push(`單曲數：${songTotal}`)
+  if (albumTotal > 0) statsParts.push(`專輯數：${albumTotal}`)
+  statsParts.push(`來源：${getSourceName(resolvedSinger.source as TVSingerSource)}`)
 
-  const breadcrumb = payload.from ? `${payload.from}${dot}歌手详情` : `${tvText.musicHall}${dot}歌手`
+  const breadcrumb = payload.from ? `${payload.from}${dot}歌手詳情` : `${tvText.musicHall}${dot}歌手`
 
   return (
     <TVAppleScaffold image={resolvedSinger.avatar || null} immersive contentStyle={styles.scaffoldContent}>
@@ -587,8 +587,8 @@ function TVSinger({ componentId, payload }: Props) {
           </View>
           <TVText variant="caption" color={palette.subtext} style={styles.bioExcerpt} numberOfLines={2}>
             {resolving
-              ? '正在加载歌手信息…'
-              : (resolveError || resolvedSinger.bio || '按 OK 播放单曲，长按 OK 可收藏或从此首起播全部歌曲。')}
+              ? '正在載入歌手資訊…'
+              : (resolveError || resolvedSinger.bio || '按 OK 播放單曲，長按 OK 可收藏或從此首起播全部歌曲。')}
           </TVText>
           <TVText variant="caption" color={palette.accentText} style={styles.statsLine} numberOfLines={1}>
             {statsParts.join('    ')}
@@ -609,7 +609,7 @@ function TVSinger({ componentId, payload }: Props) {
             />
             <TVButton
               ref={followFocus.ref as any}
-              label={isFollowed ? '✓ 已关注' : '+ 关注'}
+              label={isFollowed ? '✓ 已關注' : '+ 關注'}
               tone={isFollowed ? 'ghost' : 'dark'}
               style={styles.actionBtn}
               onPress={() => { void handleToggleFollow() }}
@@ -620,7 +620,7 @@ function TVSinger({ componentId, payload }: Props) {
             />
             <TVButton
               ref={radioFocus.ref as any}
-              label="◎ 歌手电台"
+              label="◎ 歌手電臺"
               tone="dark"
               style={styles.actionBtn}
               onPress={() => { void handleSingerRadio() }}
@@ -689,7 +689,7 @@ function TVSinger({ componentId, payload }: Props) {
                     focused ? styles.subTabTextFocused : null,
                   ]}
                 >
-                  {albumTotal > 0 ? `专辑 ${albumTotal}` : '专辑'}
+                  {albumTotal > 0 ? `專輯 ${albumTotal}` : '專輯'}
                 </TVText>
               )}
             </Focusable>
@@ -718,7 +718,7 @@ function TVSinger({ componentId, payload }: Props) {
                     focused ? styles.subTabTextFocused : null,
                   ]}
                 >
-                  详情
+                  詳情
                 </TVText>
               )}
             </Focusable>
@@ -750,7 +750,7 @@ function TVSinger({ componentId, payload }: Props) {
                       focused ? styles.sortTextFocused : null,
                     ]}
                   >
-                    最热
+                    最熱
                   </TVText>
                 )}
               </Focusable>
@@ -791,8 +791,8 @@ function TVSinger({ componentId, payload }: Props) {
             <View style={[styles.tableHeader, { borderBottomColor: palette.line }]}>
               <TVText variant="caption" color={palette.dimText} style={styles.colIndex}>#</TVText>
               <TVText variant="caption" color={palette.dimText} style={styles.colSong}>歌曲</TVText>
-              <TVText variant="caption" color={palette.dimText} style={styles.colAlbum}>专辑</TVText>
-              <TVText variant="caption" color={palette.dimText} style={styles.colTime}>时长</TVText>
+              <TVText variant="caption" color={palette.dimText} style={styles.colAlbum}>專輯</TVText>
+              <TVText variant="caption" color={palette.dimText} style={styles.colTime}>時長</TVText>
             </View>
             <FlatList
               ref={listRef}
@@ -902,9 +902,9 @@ function TVSinger({ componentId, payload }: Props) {
             onLayout={e => { albumViewportHRef.current = e.nativeEvent.layout.height }}
           >
             {albumsLoading && !albums.length ? (
-              <TVText variant="meta" style={styles.emptyText}>正在加载专辑…</TVText>
+              <TVText variant="meta" style={styles.emptyText}>正在載入專輯…</TVText>
             ) : !albums.length ? (
-              <TVText variant="meta" style={styles.emptyText}>暂无专辑数据</TVText>
+              <TVText variant="meta" style={styles.emptyText}>暫無專輯資料</TVText>
             ) : (
               <View
                 style={styles.albumGrid}
@@ -937,7 +937,7 @@ function TVSinger({ componentId, payload }: Props) {
                       ref={bindAlbumRef(album.id, index === 0) as any}
                       title={album.name}
                       subtitle={album.publishTime ? album.publishTime : resolvedSinger.name}
-                      meta={album.songCount ? `${album.songCount} 首` : '打开专辑'}
+                      meta={album.songCount ? `${album.songCount} 首` : '開啟專輯'}
                       image={album.cover ? album.cover : null}
                       size="medium"
                       cardWidth={albumCardWidth}
@@ -966,15 +966,15 @@ function TVSinger({ componentId, payload }: Props) {
               scrollEventThrottle={16}
               contentContainerStyle={styles.bioContent}
             >
-              <TVText variant="cardTitle" style={styles.bioHeading}>{`${resolvedSinger.name} · 歌手简介`}</TVText>
+              <TVText variant="cardTitle" style={styles.bioHeading}>{`${resolvedSinger.name} · 歌手簡介`}</TVText>
               <TVText variant="body" color={palette.subtext} style={styles.bioFullText}>
-                {resolvedSinger.bio || '该歌手暂无详细简介信息。'}
+                {resolvedSinger.bio || '該歌手暫無詳細簡介資訊。'}
               </TVText>
             </ScrollView>
             <View style={styles.bioControls}>
               <TVButton
                 ref={bindBioUpRef as any}
-                label="↑ 向上翻页"
+                label="↑ 向上翻頁"
                 tone="ghost"
                 style={styles.bioBtn}
                 onPress={() => { scrollBio(-tvSize(180)) }}
@@ -985,7 +985,7 @@ function TVSinger({ componentId, payload }: Props) {
               />
               <TVButton
                 ref={bindBioDownRef as any}
-                label="↓ 向下翻页"
+                label="↓ 向下翻頁"
                 tone="dark"
                 style={styles.bioBtn}
                 onPress={() => { scrollBio(tvSize(180)) }}

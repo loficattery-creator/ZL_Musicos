@@ -28,11 +28,11 @@ type FocusNode = ComponentRef<typeof Focusable> | null
 type FocusRefMap = Record<string, FocusNode>
 interface SonglistResult { ok: boolean, message: string }
 
-// 手机端导入/改名/删除的结果缓存在模块级：本页被切走再回来时组件会重新挂载、
-// state 会被重置，这里留一份，保证用户回到本页仍能看到「上次的结果」。
+// 手機端匯入/改名/刪除的結果快取在模組級：本頁被切走再回來時元件會重新掛載、
+// state 會被重置，這裡留一份，保證使用者回到本頁仍能看到「上次的結果」。
 let lastSonglistResultCache: SonglistResult | null = null
 
-// 面板内边距。抽成常量是为了让「聚焦滚动」的坐标换算与 styles.panel 用同一个值，不会各写一份。
+// 面板內邊距。抽成常量是為了讓「聚焦滾動」的座標換算與 styles.panel 用同一個值，不會各寫一份。
 const PANEL_PADDING = tvSize(28)
 
 function TVMyList({
@@ -45,15 +45,15 @@ function TVMyList({
   const palette = useTVTheme()
   const musicInfo = usePlayerMusicInfo()
   const allLists = useMyList()
-  // 「我的歌单」只展示用户自己建的（含手机导入的）列表，试听列表/我的收藏不在这里重复出现
+  // 「我的歌單」只展示使用者自己建的（含手機匯入的）列表，試聽列表/我的收藏不在這裡重複出現
   const userSonglists = useMemo(
     () => allLists.filter((item): item is LX.List.UserListInfo => item.id !== LIST_IDS.DEFAULT && item.id !== LIST_IDS.LOVE),
     [allLists],
   )
-  // 卡片带歌曲数：自动命名的歌单名几乎一样，没数量分不出哪张是哪张（09-19 实测：加完歌不知道加到哪张了）；
-  // 歌单内容/列表结构变化时实时重算，从播放列表加完歌回本页，数量立刻更新
+  // 卡片帶歌曲數：自動命名的歌單名幾乎一樣，沒數量分不出哪張是哪張（09-19 實測：加完歌不知道加到哪張了）；
+  // 歌單內容/列表結構變化時即時重算，從播放列表加完歌回本頁，數量立刻更新
   const [songCounts, setSongCounts] = useState<Record<string, number>>({})
-  // 卡片封面：优先取收藏时保存的歌单封面 → 歌单内第一首带封面的歌曲 → 异步向平台补拉首曲封面并持久化
+  // 卡片封面：優先取收藏時儲存的歌單封面 → 歌單內第一首帶封面的歌曲 → 非同步向平臺補拉首曲封面並持久化
   const [cardCovers, setCardCovers] = useState<Record<string, string>>({})
   const [savedCovers, setSavedCovers] = useState<Record<string, string>>({})
   useEffect(() => subscribeTVUserListCovers(setSavedCovers), [])
@@ -66,7 +66,7 @@ function TVMyList({
       const missingOnline: Array<{ listId: string, music: LX.Music.MusicInfoOnline }> = []
       const results = await Promise.all(targetIds.map(async(id): Promise<[string, number, string]> => {
         const musics = await getListMusics(id)
-        // 「我的收藏」不读持久化封面，始终跟随当前收藏歌曲（清空后自动回退音符图标）
+        // 「我的收藏」不讀持久化封面，始終跟隨當前收藏歌曲（清空後自動回退音符圖示）
         const savedForId = id === LIST_IDS.LOVE ? undefined : storedCovers[id]
         const pic = resolvePlaylistCover(
           savedForId,
@@ -81,7 +81,7 @@ function TVMyList({
       if (!mounted) return
       setSongCounts(Object.fromEntries(results.map(([id, count]) => [id, count])))
       setCardCovers(Object.fromEntries(results.map(([id, , pic]) => [id, pic])))
-      // 对歌单内歌曲不自带 picUrl 的平台（如部分 KW/KG 收藏歌单），静默补拉首曲真实专辑图并缓存
+      // 對歌單內歌曲不自帶 picUrl 的平臺（如部分 KW/KG 收藏歌單），靜默補拉首曲真實專輯圖並快取
       for (const entry of missingOnline.slice(0, 6)) {
         void getPicUrl({ musicInfo: entry.music, listId: entry.listId, isRefresh: false, allowToggleSource: false })
           .then(url => {
@@ -107,28 +107,28 @@ function TVMyList({
       global.state_event.off('mylistUpdated', handleListsChanged)
     }
   }, [userSonglists])
-  // 手机端操作歌单的结果（由设置页广播），直接显示在本页
+  // 手機端操作歌單的結果（由設定頁廣播），直接顯示在本頁
   const [importResult, setImportResult] = useState<SonglistResult | null>(() => lastSonglistResultCache)
   const firstCardFocus = useTVFocusRef()
   const cardRefs = useRef<FocusRefMap>({})
   const listRefresh = useTVFocusRefresh()
-  // 顶部导航接线契约：首排卡片按上直达导航栏（不接的话靠几何回退兜底，布局一变就脆）
+  // 頂部導航接線契約：首排卡片按上直達導航欄（不接的話靠幾何回退兜底，佈局一變就脆）
   const activeTabFocus = useRef<FocusNode>(null)
   const getActiveTabHandle = () => {
     const node = embedded ? topTabRef?.current : activeTabFocus.current
     return node ? findNodeHandle(node) : null
   }
 
-  // ── 「聚焦即滚动」 ──────────────────────────────────────────────
-  // 本页 ScrollView 原先没有任何滚动管理：卡片换行到第二排及以后时，整排在屏幕外，
-  // 但焦点引擎用 measureInWindow 仍量得到（rect 只是 y 越界）→ 焦点能移过去、用户却看不见。
-  // Home.tsx 已有同款做法；这里按「聚焦到哪张卡，就把那张卡所在的【整排】露出来」实现，
-  // 比 Home 多一步：Home 每屏只有一排（shelf），本页是 flexWrap 多排网格，只滚到面板顶不够
-  // （实测 960x540dp 6 张卡时仍有 5 张在屏外）。
+  // ── 「聚焦即滾動」 ──────────────────────────────────────────────
+  // 本頁 ScrollView 原先沒有任何滾動管理：卡片換行到第二排及以後時，整排在螢幕外，
+  // 但焦點引擎用 measureInWindow 仍量得到（rect 只是 y 越界）→ 焦點能移過去、使用者卻看不見。
+  // Home.tsx 已有同款做法；這裡按「聚焦到哪張卡，就把那張卡所在的【整排】露出來」實現，
+  // 比 Home 多一步：Home 每屏只有一排（shelf），本頁是 flexWrap 多排網格，只滾到面板頂不夠
+  // （實測 960x540dp 6 張卡時仍有 5 張在屏外）。
   const contentScrollRef = useRef<ComponentRef<typeof ScrollView>>(null)
-  const scrollYRef = useRef(0) // 当前滚动位移（onScroll，仅写 ref → 不触发重渲染）
-  const viewportHRef = useRef(0) // ScrollView 可视高度（onLayout）
-  const panelTopRef = useRef(0) // 面板在「滚动内容」坐标系里的 y（onLayout 挂在 ScrollView 直接子节点）
+  const scrollYRef = useRef(0) // 當前滾動位移（onScroll，僅寫 ref → 不觸發重渲染）
+  const viewportHRef = useRef(0) // ScrollView 可視高度（onLayout）
+  const panelTopRef = useRef(0) // 面板在「滾動內容」座標系裡的 y（onLayout 掛在 ScrollView 直接子節點）
   const cardBoxes = useRef<Record<string, { y: number, height: number }>>({})
   const [gridCols, setGridCols] = useState(4)
   const [gridCardWidth, setGridCardWidth] = useState(tvSize(226))
@@ -145,7 +145,7 @@ function TVMyList({
   )
   const getCardHandle = (key?: string | null) => (key && cardRefs.current[key] ? findNodeHandle(cardRefs.current[key]) : null)
 
-  // 首排卡片获焦时回滚 y=0 完整露出页头；其余排仅在未完整入屏时滚最小距离
+  // 首排卡片獲焦時回滾 y=0 完整露出頁頭；其餘排僅在未完整入屏時滾最小距離
   const revealCardRow = useCallback((key: string) => {
     const scroller = contentScrollRef.current
     const idx = allCardKeys.indexOf(key)
@@ -158,7 +158,7 @@ function TVMyList({
     const viewport = viewportHRef.current
     if (!box || viewport <= 0) return
     const margin = tvSize(12)
-    // 卡片是 grid 的直接子节点，onLayout.y 相对 grid；grid 又在面板内、距面板顶一个 PANEL_PADDING
+    // 卡片是 grid 的直接子節點，onLayout.y 相對 grid；grid 又在面板內、距面板頂一個 PANEL_PADDING
     const rowTop = panelTopRef.current + PANEL_PADDING + box.y
     const rowBottom = rowTop + box.height
     const y = scrollYRef.current
@@ -178,8 +178,8 @@ function TVMyList({
     return () => { global.app_event.off('songlistImportResult', handleImportResult) }
   }, [])
 
-  // 页面挂载后补一次延迟刷新：首次渲染时卡片 ref 为空 → 顶部 Tab 的 nextFocusDown 拿不到句柄，
-  // 引擎找不到「下」的目标，焦点会「悬空」。
+  // 頁面掛載後補一次延遲重新整理：首次渲染時卡片 ref 為空 → 頂部 Tab 的 nextFocusDown 拿不到控制代碼，
+  // 引擎找不到「下」的目標，焦點會「懸空」。
   const mountRefreshRef = useRef(false)
   useEffect(() => {
     if (mountRefreshRef.current) return
@@ -207,10 +207,10 @@ function TVMyList({
     return () => { onRegisterScrollTop(null) }
   }, [onRegisterScrollTop])
 
-  // 性能关键：ref 回调必须保持稳定引用，并且只在「节点真的换了」时才触发刷新。
-  // 若每次渲染都新建箭头函数，React 会在每次提交时先以 null、再以节点调用它，
-  // cardRefs 里的引用随之看似变化 → listRefresh() → setState → 再渲染，
-  // 于是形成每帧一次的重渲染死循环，遥控器移动焦点会明显卡顿。
+  // 效能關鍵：ref 回撥必須保持穩定引用，並且只在「節點真的換了」時才觸發重新整理。
+  // 若每次渲染都新建箭頭函式，React 會在每次提交時先以 null、再以節點呼叫它，
+  // cardRefs 裡的引用隨之看似變化 → listRefresh() → setState → 再渲染，
+  // 於是形成每幀一次的重渲染死迴圈，遙控器移動焦點會明顯示卡頓。
   const cardRefCallbacks = useRef<Record<string, (node: FocusNode) => void>>({})
   const notifiedCardNodes = useRef<Record<string, FocusNode>>({})
 
@@ -239,11 +239,11 @@ function TVMyList({
     pushTVDetailScreen(componentId, { type: 'userlist', id: list.id, title: list.name, subtitle: list.source ? getSourceName(list.source) : undefined, source: list.source, userlist: list })
   }
 
-  // 长按链路埋点：手机页运行日志可查，长按失灵时日志缺哪一环问题就在哪一环
-  // （v1.9.25 老板拍板：歌单增删全部集中在手机页——电视端长按只保留「改名」，
-  //  屏上键盘可输入，输不了中文时引导去手机页）
+  // 長按鏈路埋點：手機頁執行日誌可查，長按失靈時日誌缺哪一環問題就在哪一環
+  // （v1.9.25 老闆拍板：歌單增刪全部集中在手機頁——電視端長按只保留「改名」，
+  //  屏上鍵盤可輸入，輸不了中文時引導去手機頁）
   const handleManageSonglistLogged = (list: LX.List.UserListInfo) => {
-    debugLog(`长按改名: ${list.name}`)
+    debugLog(`長按改名: ${list.name}`)
     pushTVRenameScreen(componentId, { id: list.id, name: list.name })
   }
 
@@ -262,10 +262,10 @@ function TVMyList({
         <TVText variant="pageTitle">{tvText.mySonglists}</TVText>
         <TVText variant="body" color={palette.subtext} style={styles.subtitle}>{hasLists ? `${userSonglists.length} ${tvText.songlist}` : tvText.emptyMySonglists}</TVText>
         <TVText variant="caption" color={palette.dimText} style={styles.hint}>{tvText.myListHint}</TVText>
-        <TVText variant="caption" color={palette.dimText} style={styles.hint}>歌单的新建 / 导入 / 删除 / 改名请在手机页操作：设置 → 手机扫码导入</TVText>
+        <TVText variant="caption" color={palette.dimText} style={styles.hint}>歌單的新建 / 匯入 / 刪除 / 改名請在手機頁操作：設定 → 手機掃碼匯入</TVText>
       </View>
-      {/* TVGlassPanel 只透传 style/accent、不接受 onLayout，量不到面板在【滚动内容坐标系】里的 y；
-          这里外套一层透明 View 专门取这个 y，作为 revealCardRow 的坐标基准 */}
+      {/* TVGlassPanel 只透傳 style/accent、不接受 onLayout，量不到面板在【滾動內容座標系】裡的 y；
+          這裡外套一層透明 View 專門取這個 y，作為 revealCardRow 的座標基準 */}
       <View onLayout={(e) => { panelTopRef.current = e.nativeEvent.layout.y }}>
         <TVGlassPanel style={styles.panel}>
           <View
@@ -280,8 +280,8 @@ function TVMyList({
               setGridCardWidth(prev => (Math.abs(prev - nextWidth) <= 1 ? prev : nextWidth))
             }}
           >
-            {/* 「我的收藏」常驻卡（v1.9.25 起是本页第一张卡，接管首卡焦点同步）：
-                歌单的新建/导入/删除/改名全部集中在手机页（老板拍板），本页不再放导入入口卡 */}
+            {/* 「我的收藏」常駐卡（v1.9.25 起是本頁第一張卡，接管首卡焦點同步）：
+                歌單的新建/匯入/刪除/改名全部集中在手機頁（老闆拍板），本頁不再放匯入入口卡 */}
             {(() => {
               const cardNav = (cardIndex: number, key: string) => {
                 const total = allCardKeys.length
@@ -373,9 +373,9 @@ const styles: Record<string, ViewStyle | TextStyle | any> = {
   hint: { marginTop: tvSize(10) },
   panel: { padding: PANEL_PADDING },
   grid: { flexDirection: 'row', flexWrap: 'wrap', gap: tvSize(18) },
-  // 入口卡：与歌单卡同排的方形卡（宽度沿用原来的 460），用「虚线边框 + ＋ 号」与歌单卡区分，
-  // 刻意不改成独占整行的横幅 —— 横幅会造成明显布局位移，而焦点可达性已由引擎「同带优先」解决，
-  // 卡片换行后的可见性由本页新补的「聚焦即滚动」保证。
+  // 入口卡：與歌單卡同排的方形卡（寬度沿用原來的 460），用「虛線邊框 + ＋ 號」與歌單卡區分，
+  // 刻意不改成獨佔整行的橫幅 —— 橫幅會造成明顯佈局位移，而焦點可達性已由引擎「同帶優先」解決，
+  // 卡片換行後的可見性由本頁新補的「聚焦即滾動」保證。
   importCard: {
     width: tvSize(460),
     borderRadius: tvSize(18),

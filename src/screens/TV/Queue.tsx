@@ -32,10 +32,10 @@ type FocusRefMap = Record<string, FocusNode>
 const ITEM_SIZE = tvSize(78)
 
 const PLAY_MODE_LABELS: Record<string, string> = {
-  listLoop: '列表循环',
-  random: '随机播放',
-  list: '顺序播放',
-  singleLoop: '单曲循环',
+  listLoop: '列表迴圈',
+  random: '隨機播放',
+  list: '順序播放',
+  singleLoop: '單曲迴圈',
   none: '播完停止',
 }
 
@@ -63,8 +63,8 @@ function TVQueue({ componentId }: { componentId: string }) {
     openClearQueueConfirm,
   } = useTVQueueDialogActions(componentId)
 
-  // 页面挂载后补一次延迟刷新，确保所有按钮/行的 nextFocus 句柄就位（
-  // 首次渲染时 ref 为空 → getNodeHandle 返回 null → nextFocusUp 为 undefined → 引擎找不到目标）
+  // 頁面掛載後補一次延遲重新整理，確保所有按鈕/行的 nextFocus 控制代碼就位（
+  // 首次渲染時 ref 為空 → getNodeHandle 返回 null → nextFocusUp 為 undefined → 引擎找不到目標）
   const mountRefreshRef = useRef(false)
   useEffect(() => {
     if (mountRefreshRef.current) return
@@ -75,9 +75,9 @@ function TVQueue({ componentId }: { componentId: string }) {
 
   useTVNavigationBack(componentId)
 
-  // 进入页面时自动滚动到当前播放歌曲（仅首次定位）：
-  // deps 不能带整个 fetchedMusicList——本页删歌、外部改 TEMP 都会重跑，
-  // 把视图从用户所在位置猛地拽回播放歌曲处并重置选中态
+  // 進入頁面時自動滾動到當前播放歌曲（僅首次定位）：
+  // deps 不能帶整個 fetchedMusicList——本頁刪歌、外部改 TEMP 都會重跑，
+  // 把檢視從使用者所在位置猛地拽回播放歌曲處並重置選中態
   const locatedRef = useRef(false)
   useEffect(() => {
     if (locatedRef.current) return
@@ -139,13 +139,13 @@ function TVQueue({ componentId }: { componentId: string }) {
     updateSetting({ 'player.togglePlayMethod': MUSIC_TOGGLE_MODE_LIST[nextIndex] })
   }
 
-  const playModeLabel = PLAY_MODE_LABELS[playMode] ?? '列表循环'
+  const playModeLabel = PLAY_MODE_LABELS[playMode] ?? '列表迴圈'
 
-  // 队列的出处：从「我的歌单」播进来的话，tempListMeta.id 就是那个歌单的 id。
-  // 显示出来用户才能确认「我现在放的到底是不是我那张歌单」。
+  // 佇列的出處：從「我的歌單」播進來的話，tempListMeta.id 就是那個歌單的 id。
+  // 顯示出來使用者才能確認「我現在放的到底是不是我那張歌單」。
   const myLists = useMyList()
   const queueSourceName = myLists.find(l => l.id === listState.tempListMeta.id)?.name
-  const queueHint = `${queueSourceName ? `${tvText.queueFromSonglist}「${queueSourceName}」 · ` : ''}OK 播放歌曲 · 长按 OK 加入歌单/删除`
+  const queueHint = `${queueSourceName ? `${tvText.queueFromSonglist}「${queueSourceName}」 · ` : ''}OK 播放歌曲 · 長按 OK 加入歌單/刪除`
 
   useTVRemoteActions({
     playPause: () => {
@@ -184,7 +184,7 @@ function TVQueue({ componentId }: { componentId: string }) {
             </View>
             <View style={styles.actions}>
               <TVButton ref={playModeFocus.ref as any} label={`模式: ${playModeLabel}`} tone="dark" onPress={handleCyclePlayMode} hasTVPreferredFocus nextFocusUp={headerBackHandle ?? playModeHandle} nextFocusLeft={playModeHandle} nextFocusRight={addAllHandle ?? playModeHandle} nextFocusDown={hasQueueItems ? firstQueueHandle : playModeHandle} />
-              <TVButton ref={addAllFocus.ref as any} label="全部加入歌单" tone={fetchedMusicList.length ? 'ghost' : 'dark'} onPress={() => { void openSonglistPicker(fetchedMusicList, `播放列表全部 ${fetchedMusicList.length} 首`) }} nextFocusUp={headerBackHandle ?? addAllHandle} nextFocusLeft={playModeHandle ?? addAllHandle} nextFocusRight={clearHandle ?? addAllHandle} nextFocusDown={hasQueueItems ? firstQueueHandle : addAllHandle} />
+              <TVButton ref={addAllFocus.ref as any} label="全部加入歌單" tone={fetchedMusicList.length ? 'ghost' : 'dark'} onPress={() => { void openSonglistPicker(fetchedMusicList, `播放列表全部 ${fetchedMusicList.length} 首`) }} nextFocusUp={headerBackHandle ?? addAllHandle} nextFocusLeft={playModeHandle ?? addAllHandle} nextFocusRight={clearHandle ?? addAllHandle} nextFocusDown={hasQueueItems ? firstQueueHandle : addAllHandle} />
               <TVButton ref={clearFocus.ref as any} label={tvText.clearList} tone={fetchedMusicList.length ? 'ghost' : 'dark'} onPress={handleClear} nextFocusUp={headerBackHandle ?? clearHandle} nextFocusLeft={addAllHandle ?? clearHandle} nextFocusRight={clearHandle} nextFocusDown={hasQueueItems ? firstQueueHandle : clearHandle} />
             </View>
           </View>

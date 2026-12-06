@@ -21,7 +21,7 @@ import { useTVNavigationBack } from '@/utils/hooks/useTVNavigationBack'
 import { tvText } from './labels'
 
 type FocusNode = ComponentRef<typeof Focusable> | null
-// 与手机端改名的 maxlength 对齐
+// 與手機端改名的 maxlength 對齊
 const NAME_MAX_LENGTH = 40
 
 interface Props {
@@ -63,8 +63,8 @@ function TVRename({ componentId, id, name }: Props) {
       await tipDialog({ title: tvText.renameTitle, message: tvText.renameEmpty, btnText: tvText.knowIt })
       return
     }
-    // 用本地列表里的原条目补全其余字段（locationUpdateTime 等），只覆盖 name。
-    // 若改名瞬间该歌单已被删除（找不到原条目），不要拿残缺对象写库，直接提示并返回。
+    // 用本地列表裡的原條目補全其餘欄位（locationUpdateTime 等），只覆蓋 name。
+    // 若改名瞬間該歌單已被刪除（找不到原條目），不要拿殘缺物件寫庫，直接提示並返回。
     const target = allLists.find(list => list.id === id)
     if (!target) {
       await tipDialog({ title: tvText.renameTitle, message: tvText.songlistMissing, btnText: tvText.knowIt })

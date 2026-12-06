@@ -12,6 +12,7 @@ import {
 } from './tvDialogState'
 import TVText from './TVText'
 import { tvFont, tvSize } from '@/theme/tv'
+import { tranditionalize } from '@/utils/simplify-chinese-main'
 import { useTVTheme, type TVPalette } from '@/theme/tvTheme'
 
 export {
@@ -24,17 +25,17 @@ export {
 export interface TVDialogButtonConfig {
   label: string
   tone?: 'primary' | 'dark' | 'ghost' | 'danger'
-  /** 显式指定默认聚焦该按钮（如二次删除确认框中的 danger 确认按钮） */
+  /** 顯式指定預設聚焦該按鈕（如二次刪除確認框中的 danger 確認按鈕） */
   autoFocus?: boolean
   onPress?: () => void
 }
 
 export interface TVDialogQRCodeConfig {
-  /** 要编码的链接（如 GitHub Releases / 项目主页） */
+  /** 要編碼的連結（如 GitHub Releases / 專案主頁） */
   url: string
-  /** 二维码下方主标题 */
+  /** 二維碼下方主標題 */
   title?: string
-  /** 二维码下方副说明 */
+  /** 二維碼下方副說明 */
   caption?: string
 }
 
@@ -48,16 +49,16 @@ export interface TVDialogRequest {
 
 type TVDialogListener = (request: TVDialogRequest | null) => void
 
-// 每个屏的 scaffold 各挂一个 TVDialogHost，这里必须用注册表而不是单值：
-// 深层屏 pop 卸载时若只是把 activeListener 置 null，底屏的 Host 不会重注册，
-// 全局弹窗（showTVDialog/confirmDialog/tipDialog）从此静默失效、await 永挂——
-// 「我的歌单 → 歌单详情 → 返回 → 长按删除」确认框不弹就是这条链路（Settings.tsx 注释曾记录过）
+// 每個屏的 scaffold 各掛一個 TVDialogHost，這裡必須用登錄檔而不是單值：
+// 深層屏 pop 解除安裝時若只是把 activeListener 置 null，底屏的 Host 不會重註冊，
+// 全域性彈窗（showTVDialog/confirmDialog/tipDialog）從此靜默失效、await 永掛——
+// 「我的歌單 → 歌單詳情 → 返回 → 長按刪除」確認框不彈就是這條鏈路（Settings.tsx 註釋曾記錄過）
 const dialogHosts = new Set<TVDialogListener>()
 let activeListener: TVDialogListener | null = null
-// 首屏 TVDialogHost 挂载前若有弹窗请求（如启动阶段错误提示），暂存一份待首个 Host 挂载后立即弹出
+// 首屏 TVDialogHost 掛載前若有彈窗請求（如啟動階段錯誤提示），暫存一份待首個 Host 掛載後立即彈出
 let pendingDialogRequest: TVDialogRequest | null = null
 
-/** 注册一个弹窗宿主，返回反注册函数（在 Host 卸载时调用） */
+/** 註冊一個彈窗宿主，返回反註冊函式（在 Host 解除安裝時呼叫） */
 export const setTVDialogListener = (listener: TVDialogListener) => {
   dialogHosts.add(listener)
   activeListener = listener
@@ -69,7 +70,7 @@ export const setTVDialogListener = (listener: TVDialogListener) => {
   return () => {
     dialogHosts.delete(listener)
     if (activeListener === listener) {
-      // 回退到仍挂载的宿主（Set 按插入序，最后一个 = 最上层屏）
+      // 回退到仍掛載的宿主（Set 按插入序，最後一個 = 最上層屏）
       const remaining = [...dialogHosts]
       activeListener = remaining.length ? remaining[remaining.length - 1] : null
     }
@@ -84,9 +85,9 @@ export const showTVDialog = (request: TVDialogRequest) => {
   }
 }
 
-// 弹窗「真实可见」计数（v1.9.25）：与 setTVDialogActive（计数式让路）区分——
-// 那个是「按键该不该让路」（二维码弹层也持有一份），这个是「弹窗是否正在显示」。
-// 二维码弹层靠这个信号区分「这次 OK 是给结果弹窗的还是给自己的
+// 彈窗「真實可見」計數（v1.9.25）：與 setTVDialogActive（計數式讓路）區分——
+// 那個是「按鍵該不該讓路」（二維碼彈層也持有一份），這個是「彈窗是否正在顯示」。
+// 二維碼彈層靠這個訊號區分「這次 OK 是給結果彈窗的還是給自己的
 let visibleDialogCount = 0
 export const isTVDialogVisible = () => visibleDialogCount > 0
 
@@ -98,14 +99,14 @@ interface TVDialogProps {
   buttons: TVDialogButtonConfig[]
   onDismiss?: () => void
   /**
-   * 弹窗内容标识。一个弹窗的按钮里立刻弹下一个弹窗时（例如「管理歌单」→「删除确认」），
-   * visible 一直是 true，若不重置焦点，焦点会停在上一个弹窗停留的按钮上
-   * —— 很容易在确认框里误按到「删除」。传 request 对象即可每次重置到初始按钮。
+   * 彈窗內容標識。一個彈窗的按鈕裡立刻彈下一個彈窗時（例如「管理歌單」→「刪除確認」），
+   * visible 一直是 true，若不重置焦點，焦點會停在上一個彈窗停留的按鈕上
+   * —— 很容易在確認框裡誤按到「刪除」。傳 request 物件即可每次重置到初始按鈕。
    */
   resetKey?: unknown
 }
 
-// 纯 Pressable 弹窗按钮：不用 Focusable/TVButton/引擎，React state → 条件样式 → 渲染，100% 可靠
+// 純 Pressable 彈窗按鈕：不用 Focusable/TVButton/引擎，React state → 條件樣式 → 渲染，100% 可靠
 const getToneStyle = (tone: string | undefined, p: TVPalette): ViewStyle => {
   switch (tone) {
     case 'danger': return { backgroundColor: p.dangerBg, borderColor: p.dangerBorder }
@@ -126,7 +127,7 @@ const TVDialog = ({ visible, title, message, qrCode, buttons, onDismiss, resetKe
   layoutRef.current = layout
   const onDismissRef = useRef(onDismiss)
   onDismissRef.current = onDismiss
-  // 弹窗真正可见的时间戳，用于启动后的短暂「忽略 select」防抖窗口
+  // 彈窗真正可見的時間戳，用於啟動後的短暫「忽略 select」防抖視窗
   const visibleAtRef = useRef(0)
 
   const qrUrl = qrCode?.url?.trim() ?? ''
@@ -147,7 +148,7 @@ const TVDialog = ({ visible, title, message, qrCode, buttons, onDismiss, resetKe
 
   useEffect(() => {
     if (!visible) return
-    // 弹窗出现时强制关闭系统输入法按键放行，避免弹窗被 IME 吞键死锁
+    // 彈窗出現時強制關閉系統輸入法按鍵放行，避免彈窗被 IME 吞鍵死鎖
     setImePassthrough(false)
     visibleDialogCount += 1
     setTVDialogActive(true)
@@ -157,17 +158,17 @@ const TVDialog = ({ visible, title, message, qrCode, buttons, onDismiss, resetKe
     visibleAtRef.current = Date.now()
 
     const unsub = onTVRemoteEvent(({ eventType, eventKeyAction, repeatCount }) => {
-      // 首次版权/许可协议弹窗层（zIndex 更高）显示期间完全让路，避免底层弹窗同帧吃掉同一记 OK/方向键
+      // 首次版權/許可協議彈窗層（zIndex 更高）顯示期間完全讓路，避免底層彈窗同幀吃掉同一記 OK/方向鍵
       if (isTVPactModalVisible()) {
         visibleAtRef.current = Date.now()
         return
       }
-      // 长按连发必须忽略：Android 的 repeat 事件 eventKeyAction 仍然是 0（KEY_ACTION_DOWN），
-      // 只有 repeatCount>0。用户长按 OK 打开本弹窗后手指还没松开，后续 repeat 会继续送到这里；
-      // 若不忽略就会被当成一次全新的「确定」，立刻点到按钮把弹窗关掉。
+      // 長按連發必須忽略：Android 的 repeat 事件 eventKeyAction 仍然是 0（KEY_ACTION_DOWN），
+      // 只有 repeatCount>0。使用者長按 OK 開啟本彈窗後手指還沒鬆開，後續 repeat 會繼續送到這裡；
+      // 若不忽略就會被當成一次全新的「確定」，立刻點到按鈕把彈窗關掉。
       if (repeatCount > 0) return
       if (eventKeyAction !== 0) return
-      // 双保险：开启后的 ~350ms 内忽略 select，保证长按手势的收尾事件不会误触弹窗按钮。
+      // 雙保險：開啟後的 ~350ms 內忽略 select，保證長按手勢的收尾事件不會誤觸彈窗按鈕。
       if (eventType === 'select' && Date.now() - visibleAtRef.current < 350) return
       if (eventType === 'left' || eventType === 'right' || eventType === 'up' || eventType === 'down') {
         const next = resolveNextDialogButtonIndex(
@@ -183,17 +184,17 @@ const TVDialog = ({ visible, title, message, qrCode, buttons, onDismiss, resetKe
       } else if (eventType === 'select') {
         const btn = buttonsRef.current[focusedIdxRef.current]
         if (btn) {
-          debugLog(`弹窗按钮: ${btn.label}`)
-          // 必须先执行按钮动作再通知 onDismiss：confirmDialog 的 onDismiss 是
-          // resolve(false)（返回键/背景关闭=取消的语义），若先跑 onDismiss，
-          // Promise 已以 false 落定，按钮的 resolve(true) 永远是空操作。
+          debugLog(`彈窗按鈕: ${btn.label}`)
+          // 必須先執行按鈕動作再通知 onDismiss：confirmDialog 的 onDismiss 是
+          // resolve(false)（返回鍵/背景關閉=取消的語義），若先跑 onDismiss，
+          // Promise 已以 false 落定，按鈕的 resolve(true) 永遠是空操作。
           btn.onPress?.()
           onDismissRef.current?.()
         }
       }
     })
 
-    // 返回键关弹窗走统一路由（z=300 最高优先级，v1.9.24 返回键管线化改造）
+    // 返回鍵關彈窗走統一路由（z=300 最高優先順序，v1.9.24 返回鍵管線化改造）
     const unregisterBack = registerTVBack({
       z: 300,
       handler: () => {
@@ -253,7 +254,7 @@ const TVDialog = ({ visible, title, message, qrCode, buttons, onDismiss, resetKe
           ]}
           numberOfLines={1}
         >
-          {button.label}
+          {tranditionalize(button.label)}
         </Text>
       </Pressable>
     )
@@ -281,7 +282,7 @@ const TVDialog = ({ visible, title, message, qrCode, buttons, onDismiss, resetKe
         </View>
       )
     }
-    // 2 列等宽对称网格：每两项成一排，奇数尾项（通常为「取消」）独占整行收底
+    // 2 列等寬對稱網格：每兩項成一排，奇數尾項（通常為「取消」）獨佔整行收底
     const rows: Array<Array<{ button: TVDialogButtonConfig, index: number }>> = []
     for (let i = 0; i < buttons.length; i += 2) {
       const pair = [{ button: buttons[i], index: i }]
@@ -357,8 +358,8 @@ export const TVDialogHost = memo(() => {
       qrCode={request?.qrCode}
       buttons={request?.buttons ?? []}
       onDismiss={() => {
-        // 先行 btn.onPress 若已同步打开二级弹窗（如设置页「删除使用中音源」/「开启更新提醒」），
-        // setRequest 队列里已是新 request；只有当前仍为正在关闭的这一份才清成 null
+        // 先行 btn.onPress 若已同步開啟二級彈窗（如設定頁「刪除使用中音源」/「開啟更新提醒」），
+        // setRequest 佇列裡已是新 request；只有當前仍為正在關閉的這一份才清成 null
         const closing = request
         setRequest(prev => resolveDismissedDialogRequest(prev, closing))
         closing?.onDismiss?.()

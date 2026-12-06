@@ -136,7 +136,7 @@ function TVDetail({ componentId, payload }: Props) {
     }
   }, [queueFocusRefresh])
 
-  // 同步「我的收藏」歌曲 ID 集合，用于每行心形图标与长按收藏/取消收藏
+  // 同步「我的收藏」歌曲 ID 集合，用於每行心形圖示與長按收藏/取消收藏
   useEffect(() => {
     let alive = true
     const syncLove = async() => {
@@ -156,7 +156,7 @@ function TVDetail({ componentId, payload }: Props) {
     }
   }, [])
 
-  // 排行榜封面异步兜底 / 本地收藏歌单封面回读
+  // 排行榜封面非同步兜底 / 本地收藏歌單封面回讀
   useEffect(() => {
     if (payload.type === 'userlist') {
       let alive = true
@@ -187,7 +187,7 @@ function TVDetail({ componentId, payload }: Props) {
     playPause: () => { if (list.length) void handlePlayAll(0) },
   }, componentId)
 
-  // 加载歌曲详情
+  // 載入歌曲詳情
   useEffect(() => {
     let mounted = true
     setLoading(true)
@@ -214,7 +214,7 @@ function TVDetail({ componentId, payload }: Props) {
           limit: 0,
           meta: {
             author: result.info.singer,
-            desc: result.info.desc ? result.info.desc : (result.info.publishTime ? `发行时间：${result.info.publishTime}` : ''),
+            desc: result.info.desc ? result.info.desc : (result.info.publishTime ? `發行時間：${result.info.publishTime}` : ''),
             cover: result.info.cover ? result.info.cover : null,
           },
         }
@@ -262,7 +262,7 @@ function TVDetail({ componentId, payload }: Props) {
     return () => { mounted = false }
   }, [payload, retryFocus.ref, retryToken])
 
-  // 本地歌单内容变化实时刷新
+  // 本地歌單內容變化即時重新整理
   useEffect(() => {
     if (payload.type !== 'userlist') return
     const handleMusicUpdate = async(ids: string[]) => {
@@ -355,7 +355,7 @@ function TVDetail({ componentId, payload }: Props) {
     listRef.current?.scrollToOffset({ offset: index === 0 ? 0 : Math.max(0, index * ITEM_STRIDE - ITEM_STRIDE), animated: true })
   }
 
-  // 「播放全部」或长按「从此首起播全部」：将整张歌单/榜单装入播放列表并开始播放
+  // 「播放全部」或長按「從此首起播全部」：將整張歌單/榜單裝入播放列表並開始播放
   const handlePlayAll = async(index = 0) => {
     if (!list.length || playingGuardRef.current) return
     playingGuardRef.current = true
@@ -369,7 +369,7 @@ function TVDetail({ componentId, payload }: Props) {
       await setTempList(listId, snapshot)
       await playList(LIST_IDS.TEMP, index)
       pushTVPlayerScreen(componentId)
-      // 在线榜单 / 歌单后台静默补齐剩余分页到播放队列，不阻塞播放器进入
+      // 線上榜單 / 歌單後臺靜默補齊剩餘分頁到播放佇列，不阻塞播放器進入
       if (payload.type === 'board' || payload.type === 'songlist') {
         const fetchAll = payload.type === 'board'
           ? getBoardListDetailAll(payload.id)
@@ -385,7 +385,7 @@ function TVDetail({ componentId, payload }: Props) {
     }
   }
 
-  // 单击单曲：仅将该首歌曲追加到播放列表（已在列表中则直接跳播该首），绝不把整张推荐歌单倒进播放列表
+  // 單擊單曲：僅將該首歌曲追加到播放列表（已在列表中則直接跳播該首），絕不把整張推薦歌單倒進播放列表
   const handleSingleAppend = async(item: LX.Music.MusicInfoOnline) => {
     if (playingGuardRef.current) return
     playingGuardRef.current = true
@@ -413,8 +413,8 @@ function TVDetail({ componentId, payload }: Props) {
       if (!fresh.length) {
         setLocalDialog({
           title: '已在播放列表中',
-          message: `当前加载的 ${list.length} 首歌都已在播放列表里。`,
-          buttons: [{ label: '确定', tone: 'primary' }],
+          message: `當前載入的 ${list.length} 首歌都已在播放列表裡。`,
+          buttons: [{ label: '確定', tone: 'primary' }],
         })
         return
       }
@@ -422,13 +422,13 @@ function TVDetail({ componentId, payload }: Props) {
       setLocalDialog({
         title: '已加入播放列表',
         message: `已追加 ${fresh.length} 首歌曲到播放列表（共 ${current.length + fresh.length} 首）。`,
-        buttons: [{ label: '确定', tone: 'primary' }],
+        buttons: [{ label: '確定', tone: 'primary' }],
       })
     } catch (err: unknown) {
       setLocalDialog({
-        title: '加入失败',
-        message: err instanceof Error ? err.message : '未知错误',
-        buttons: [{ label: '确定', tone: 'primary' }],
+        title: '加入失敗',
+        message: err instanceof Error ? err.message : '未知錯誤',
+        buttons: [{ label: '確定', tone: 'primary' }],
       })
     }
   }
@@ -439,7 +439,7 @@ function TVDetail({ componentId, payload }: Props) {
       : payload.title
   ), [payload, userLists])
 
-  // 在线榜单/歌单/专辑：收藏为本地「我的歌单」（遵循 LX Music 规范 sourceListId，避免跨平台碰撞）
+  // 線上榜單/歌單/專輯：收藏為本地「我的歌單」（遵循 LX Music 規範 sourceListId，避免跨平臺碰撞）
   const alreadySavedList = useMemo(() => {
     if (payload.type === 'userlist') return null
     const expectedSourceListId = payload.type === 'board'
@@ -460,9 +460,9 @@ function TVDetail({ componentId, payload }: Props) {
     if (payload.type === 'userlist' || !list.length || savingList) return
     if (alreadySavedList) {
       setLocalDialog({
-        title: '已收藏到「我的歌单」',
-        message: `「${alreadySavedList.name}」已在你的歌单列表中。`,
-        buttons: [{ label: '确定', tone: 'primary' }],
+        title: '已收藏到「我的歌單」',
+        message: `「${alreadySavedList.name}」已在你的歌單列表中。`,
+        buttons: [{ label: '確定', tone: 'primary' }],
       })
       return
     }
@@ -477,27 +477,27 @@ function TVDetail({ componentId, payload }: Props) {
       await createUserList(0, [{
         id: listId,
         name: payload.title,
-        // 专辑不挂接上游 songlist 同步源，避免上游 syncSourceList 误将 albumId 当歌单拉取
+        // 專輯不掛接上遊 songlist 同步源，避免上遊 syncSourceList 誤將 albumId 當歌單拉取
         source: payload.type === 'album' ? undefined : payload.source,
         sourceListId,
         locationUpdateTime: null,
       }])
       await addListMusics(listId, list, 'bottom')
-      // 同步持久化推荐歌单/榜单/专辑的专属封面图，确保「我的歌单」直接显示真实封面而非默认音符图标
+      // 同步持久化推薦歌單/榜單/專輯的專屬封面圖，確保「我的歌單」直接顯示真實封面而非預設音符圖示
       const coverToSave = detailMeta.cover ?? list.find(m => m.meta?.picUrl)?.meta?.picUrl ?? null
       if (coverToSave) await saveTVUserListCover(listId, coverToSave)
       if (!mountedRef.current) return
       setLocalDialog({
         title: '收藏成功',
-        message: `已将「${payload.title}」的 ${list.length} 首歌曲保存到「我的歌单」。`,
-        buttons: [{ label: '确定', tone: 'primary' }],
+        message: `已將「${payload.title}」的 ${list.length} 首歌曲儲存到「我的歌單」。`,
+        buttons: [{ label: '確定', tone: 'primary' }],
       })
     } catch (err: unknown) {
       if (!mountedRef.current) return
       setLocalDialog({
-        title: '收藏失败',
-        message: err instanceof Error ? err.message : '未知错误',
-        buttons: [{ label: '确定', tone: 'primary' }],
+        title: '收藏失敗',
+        message: err instanceof Error ? err.message : '未知錯誤',
+        buttons: [{ label: '確定', tone: 'primary' }],
       })
     } finally {
       if (mountedRef.current) setSavingList(false)
@@ -514,9 +514,9 @@ function TVDetail({ componentId, payload }: Props) {
       }
     } catch (err: unknown) {
       setLocalDialog({
-        title: isLoved ? '取消收藏失败' : '收藏失败',
-        message: err instanceof Error ? err.message : '未知错误',
-        buttons: [{ label: '确定', tone: 'primary' }],
+        title: isLoved ? '取消收藏失敗' : '收藏失敗',
+        message: err instanceof Error ? err.message : '未知錯誤',
+        buttons: [{ label: '確定', tone: 'primary' }],
       })
     }
   }
@@ -526,9 +526,9 @@ function TVDetail({ componentId, payload }: Props) {
       await removeListMusics(payload.id, [item.id])
     } catch (err: unknown) {
       setLocalDialog({
-        title: '删除失败',
-        message: err instanceof Error ? err.message : '未知错误',
-        buttons: [{ label: '确定', tone: 'primary' }],
+        title: '刪除失敗',
+        message: err instanceof Error ? err.message : '未知錯誤',
+        buttons: [{ label: '確定', tone: 'primary' }],
       })
     }
   }
@@ -545,7 +545,7 @@ function TVDetail({ componentId, payload }: Props) {
     ]
     if (primarySinger) {
       buttons.push({
-        label: `查看歌手：${primarySinger}`,
+        label: `檢視歌手：${primarySinger}`,
         tone: 'dark',
         onPress: () => {
           pushTVSingerScreen(componentId, {
@@ -557,21 +557,21 @@ function TVDetail({ componentId, payload }: Props) {
       })
     }
     buttons.push({
-      label: '从此首起播全部',
+      label: '從此首起播全部',
       tone: 'dark',
       onPress: () => { void handlePlayAll(index) },
     })
     if (payload.type === 'userlist') {
       buttons.push({
-        label: '从本歌单删除',
+        label: '從本歌單刪除',
         tone: 'danger',
         onPress: () => {
           setLocalDialog({
-            title: `删除：${item.name ?? '未知歌曲'}`,
-            message: `确定从该歌单删除这首歌吗？${item.singer ? `（${item.singer}）` : ''}`,
+            title: `刪除：${item.name ?? '未知歌曲'}`,
+            message: `確定從該歌單刪除這首歌嗎？${item.singer ? `（${item.singer}）` : ''}`,
             buttons: [
               { label: '取消', tone: 'dark' },
-              { label: '删除', tone: 'danger', autoFocus: true, onPress: () => { void doRemoveSong(item) } },
+              { label: '刪除', tone: 'danger', autoFocus: true, onPress: () => { void doRemoveSong(item) } },
             ],
           })
         },
@@ -591,21 +591,21 @@ function TVDetail({ componentId, payload }: Props) {
   const breadcrumb = payload.type === 'board'
     ? `${tvText.musicHall}${dot}排行${dot}${getSourceName(payload.source)}`
     : payload.type === 'songlist'
-      ? `${tvText.musicHall}${dot}分类歌单${dot}${getSourceName(payload.source)}`
+      ? `${tvText.musicHall}${dot}分類歌單${dot}${getSourceName(payload.source)}`
       : payload.type === 'album'
-        ? `${tvText.musicHall}${dot}专辑${dot}${getSourceName(payload.source)}`
+        ? `${tvText.musicHall}${dot}專輯${dot}${getSourceName(payload.source)}`
         : `${tvText.mySonglists}${payload.source ? `${dot}${getSourceName(payload.source)}` : ''}`
 
   const metaChips = useMemo(() => {
     const chips: string[] = []
     if (detailMeta.author) chips.push(detailMeta.author)
     if (payload.type === 'board') chips.push(`${getSourceName(payload.source)} 官方榜`)
-    else if (payload.type === 'songlist') chips.push(`${getSourceName(payload.source)} 歌单`)
+    else if (payload.type === 'songlist') chips.push(`${getSourceName(payload.source)} 歌單`)
     else if (payload.type === 'album') {
-      chips.push(`${getSourceName(payload.source)} 专辑`)
+      chips.push(`${getSourceName(payload.source)} 專輯`)
       if (payload.album.publishTime) chips.push(payload.album.publishTime)
     } else {
-      chips.push(payload.id === LIST_IDS.LOVE ? '本地收藏' : '我的歌单')
+      chips.push(payload.id === LIST_IDS.LOVE ? '本地收藏' : '我的歌單')
     }
     if (detailMeta.playCount) chips.push(`🎧 ${detailMeta.playCount}`)
     return chips
@@ -615,7 +615,7 @@ function TVDetail({ componentId, payload }: Props) {
     payload.type === 'board'
       ? tvText.platformHot
       : payload.type === 'userlist'
-        ? '按 OK 播放单曲 · 长按 OK 可收藏、查看歌手、从此首起播全部或移除歌曲'
+        ? '按 OK 播放單曲 · 長按 OK 可收藏、檢視歌手、從此首起播全部或移除歌曲'
         : tvText.selectedListDesc
   )
 
@@ -624,8 +624,8 @@ function TVDetail({ componentId, payload }: Props) {
     : error
       ? `${tvText.loadFailed}${dot}${error}`
       : (total > list.length
-          ? `已加载 ${list.length} / 共 ${total} 首 · OK 播放单曲 · 长按 OK 更多操作`
-          : 'OK 播放单曲 · 长按 OK 收藏、查看歌手或起播全部')
+          ? `已載入 ${list.length} / 共 ${total} 首 · OK 播放單曲 · 長按 OK 更多操作`
+          : 'OK 播放單曲 · 長按 OK 收藏、檢視歌手或起播全部')
 
   const showRenameBtn = payload.type === 'userlist' && payload.id !== LIST_IDS.LOVE
   const showCollectBtn = payload.type !== 'userlist'
@@ -689,7 +689,7 @@ function TVDetail({ componentId, payload }: Props) {
             {showCollectBtn ? (
               <TVButton
                 ref={collectFocus.ref as any}
-                label={savingList ? '收藏中…' : (alreadySavedList ? '✓ 已收藏' : '♡ 收藏歌单')}
+                label={savingList ? '收藏中…' : (alreadySavedList ? '✓ 已收藏' : '♡ 收藏歌單')}
                 tone={alreadySavedList ? 'ghost' : 'dark'}
                 style={styles.actionBtn}
                 onPress={() => { void handleCollectAsUserList() }}
@@ -701,7 +701,7 @@ function TVDetail({ componentId, payload }: Props) {
             ) : showRenameBtn ? (
               <TVButton
                 ref={collectFocus.ref as any}
-                label="重命名歌单"
+                label="重新命名歌單"
                 tone="dark"
                 style={styles.actionBtn}
                 onPress={() => { pushTVRenameScreen(componentId, { id: payload.id, name: liveTitle }) }}
@@ -743,8 +743,8 @@ function TVDetail({ componentId, payload }: Props) {
           <TVText variant="caption" color={palette.dimText} style={styles.colIndex}>#</TVText>
           <TVText variant="caption" color={palette.dimText} style={styles.colSong}>歌曲</TVText>
           <TVText variant="caption" color={palette.dimText} style={styles.colSinger}>歌手</TVText>
-          <TVText variant="caption" color={palette.dimText} style={styles.colAlbum}>专辑</TVText>
-          <TVText variant="caption" color={palette.dimText} style={styles.colTime}>时长</TVText>
+          <TVText variant="caption" color={palette.dimText} style={styles.colAlbum}>專輯</TVText>
+          <TVText variant="caption" color={palette.dimText} style={styles.colTime}>時長</TVText>
         </View>
 
         <FlatList
@@ -763,7 +763,7 @@ function TVDetail({ componentId, payload }: Props) {
                   <TVText variant="meta" style={styles.empty}>{`${tvText.loadFailed}${dot}${error}`}</TVText>
                   <TVButton
                     ref={bindRetryRef as any}
-                    label="重试"
+                    label="重試"
                     tone="primary"
                     hasTVPreferredFocus
                     onPress={() => { setRetryToken(t => t + 1) }}

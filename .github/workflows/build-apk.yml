@@ -1,8 +1,10 @@
-name: Build Android APK
+name: Build Android APK (Taiwan Traditional Chinese branch)
 
 on:
   push:
-    branches: [master, dev]
+    branches: [master, dev, feature/remove-app-update-traditional-chinese]
+  pull_request:
+    branches: [master]
   workflow_dispatch:
 
 permissions:
@@ -60,7 +62,7 @@ jobs:
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
-          name: ZL_Musicos-debug-apk-${{ github.ref_name }}
+          name: ZL_Musicos-debug-apk-${{ github.run_number }}-${{ github.run_attempt }}
           path: android/app/build/outputs/apk/release/*.apk
           retention-days: 30
 

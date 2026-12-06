@@ -5,7 +5,7 @@ import { updateSetting } from './common'
 import settingState from '@/store/setting/state'
 import { destroyUserApi, setUserApi, setUserApiStatus } from './userApi'
 import apiSourceInfo from '@/utils/musicSdk/api-source-info'
-import { TV_PRESET_USER_API_CANDIDATES } from '@/config/tvPresetUserApi'
+import { TV_PRESET_USER_API_CANDIDATES, TV_AUTO_PRESET_USER_API_CANDIDATES } from '@/config/tvPresetUserApi'
 import { state as userApiState } from '@/store/userApi/state'
 import { pickFallbackApiSource } from '@/core/userApiWatchdog'
 import { debugLog } from '@/utils/nativeModules/utils'
@@ -21,7 +21,7 @@ export const resolveFallbackApiSource = (
     excludeId,
     excludeIds: extraExcludeIds,
     userApiIds: userApiState.list.map(item => item.id),
-    presetIds: TV_PRESET_USER_API_CANDIDATES.map(item => item.id),
+    presetIds: TV_AUTO_PRESET_USER_API_CANDIDATES.map(item => item.id),
     removedSources,
     builtinIds: apiSourceInfo.filter(item => !item.disabled).map(item => item.id),
   })

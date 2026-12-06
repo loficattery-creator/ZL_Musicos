@@ -30,10 +30,10 @@ export const mergeSettingValues = <T extends Record<string, any>>(
   originSetting: T,
   targetSetting?: Partial<T> | null,
 ): {
-  setting: T
-  updatedSettingKeys: Array<keyof T>
-  updatedSetting: Partial<T>
-} => {
+    setting: T
+    updatedSettingKeys: Array<keyof T>
+    updatedSetting: Partial<T>
+  } => {
   const originSettingCopy: T = { ...originSetting }
   const updatedSettingKeys: Array<keyof T> = []
   const updatedSetting: Partial<T> = {}

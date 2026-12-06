@@ -18,6 +18,16 @@ import stMap from './chinese'
 //   return result.join('')
 // }
 
+function simplify(source) {
+  const reverseMap = {}
+  for (const [simplified, traditional] of Object.entries(stMap)) {
+    if (traditional && !reverseMap[traditional]) reverseMap[traditional] = simplified
+  }
+  const result = []
+  for (const char of source) result.push(reverseMap[char] || char)
+  return result.join('')
+}
+
 function tranditionalize(source) {
   let result = []
   for (const char of source) {
@@ -32,4 +42,5 @@ function tranditionalize(source) {
 // }
 export {
   tranditionalize,
+  simplify,
 }

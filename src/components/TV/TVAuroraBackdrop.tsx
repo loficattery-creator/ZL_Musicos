@@ -6,14 +6,14 @@ interface Props {
   dominantColor?: string | null
   isLight?: boolean
   isPlaying?: boolean
-  /** 全屏歌词模式下适当增强流光层次，呈现 Coda 式纯净光影舞台 */
+  /** 全屏歌詞模式下適當增強流光層次，呈現 Coda 式純淨光影舞臺 */
   intensity?: 'normal' | 'fullscreen'
 }
 
 /**
- * 借鉴 Coda / Apple Music 的 GPU 原生驱动流光背景：
- * - 使用 256×256 抖动径向柔光 PNG + Android 硬件 tintColor，零色带断层；
- * - 全部位移/缩放/呼吸动画 100% 走 useNativeDriver: true，绝不占用 JS 线程或导致电视遥控按键掉帧。
+ * 借鑑 Coda / Apple Music 的 GPU 原生驅動流光背景：
+ * - 使用 256×256 抖動徑向柔光 PNG + Android 硬體 tintColor，零色帶斷層；
+ * - 全部位移/縮放/呼吸動畫 100% 走 useNativeDriver: true，絕不佔用 JS 執行緒或導致電視遙控按鍵掉幀。
  */
 const TVAuroraBackdrop = ({ dominantColor, isLight = false, isPlaying = true, intensity = 'normal' }: Props) => {
   const { width, height } = useWindowDimensions()
@@ -29,7 +29,7 @@ const TVAuroraBackdrop = ({ dominantColor, isLight = false, isPlaying = true, in
   const paletteFade = useRef(new Animated.Value(1)).current
   const mountedPaletteRef = useRef(false)
 
-  // 换歌更新主色时平滑淡入新色板（首次挂载直接满亮度展示，不做闪暗）
+  // 換歌更新主色時平滑淡入新色板（首次掛載直接滿亮度展示，不做閃暗）
   useEffect(() => {
     if (!mountedPaletteRef.current) {
       mountedPaletteRef.current = true
@@ -46,7 +46,7 @@ const TVAuroraBackdrop = ({ dominantColor, isLight = false, isPlaying = true, in
     return () => { anim.stop() }
   }, [dominantColor, isLight, paletteFade])
 
-  // 四颗光球按互质周期缓慢流动，播放时流动、暂停时静谧停驻省 GPU
+  // 四顆光球按互質週期緩慢流動，播放時流動、暫停時靜謐停駐省 GPU
   useEffect(() => {
     if (!isPlaying) return
     const makeLoop = (val: Animated.Value, duration: number) => Animated.loop(

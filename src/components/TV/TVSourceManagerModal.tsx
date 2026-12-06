@@ -6,6 +6,7 @@ import { registerTVBack } from './tvBackManager'
 import { isTVDialogVisible } from './TVDialog'
 import { isTVPactModalVisible } from './TVPactModal'
 import TVText from './TVText'
+import { tranditionalize } from '@/utils/simplify-chinese-main'
 import { tvFont, tvSize } from '@/theme/tv'
 import { useTVTheme } from '@/theme/tvTheme'
 
@@ -25,6 +26,7 @@ interface Props {
   onSelect: (source: TVSourceManagerItem) => void
   onManage: (source: TVSourceManagerItem) => void
   onOpenLanImport: () => void
+  onOpenLocalImport: () => void
   onClose: () => void
 }
 
@@ -40,6 +42,7 @@ const TVSourceManagerModal = ({
   onSelect,
   onManage,
   onOpenLanImport,
+  onOpenLocalImport,
   onClose,
 }: Props) => {
   const palette = useTVTheme()
@@ -47,18 +50,18 @@ const TVSourceManagerModal = ({
   const [rowIdx, setRowIdx] = useState(0)
   // col: 0 = 整行（短按切换使用 / 长按管理），1 = 右侧「管理」按钮
   const [rowCol, setRowCol] = useState<0 | 1>(0)
-  // footerIdx: 0 = 手机扫码导入，1 = 完成
-  const [footerIdx, setFooterIdx] = useState<0 | 1>(1)
+  // footerIdx: 0 = 手機掃碼匯入，1 = 本機匯入，2 = 完成
+  const [footerIdx, setFooterIdx] = useState<0 | 1 | 2>(2)
 
   const zoneRef = useRef<FocusZone>('list')
   const rowIdxRef = useRef(0)
   const rowColRef = useRef<0 | 1>(0)
-  const footerIdxRef = useRef<0 | 1>(1)
+  const footerIdxRef = useRef<0 | 1 | 2>(2)
   const sourcesRef = useRef(sources)
   sourcesRef.current = sources
 
-  const callbacksRef = useRef({ onSelect, onManage, onOpenLanImport, onClose })
-  callbacksRef.current = { onSelect, onManage, onOpenLanImport, onClose }
+  const callbacksRef = useRef({ onSelect, onManage, onOpenLanImport, onOpenLocalImport, onClose })
+  callbacksRef.current = { onSelect, onManage, onOpenLanImport, onOpenLocalImport, onClose }
 
   const scrollRef = useRef<ScrollView>(null)
   const scrollYRef = useRef(0)
@@ -160,6 +163,7 @@ const TVSourceManagerModal = ({
               triggerManageCurrent()
             } else if (zoneRef.current === 'footer') {
               if (footerIdxRef.current === 0) callbacksRef.current.onOpenLanImport()
+              else if (footerIdxRef.current === 1) callbacksRef.current.onOpenLocalImport()
               else callbacksRef.current.onClose()
             }
             return
@@ -238,9 +242,9 @@ const TVSourceManagerModal = ({
             scrollRowIntoView(next)
           } else {
             zoneRef.current = 'footer'
-            footerIdxRef.current = 1
+            footerIdxRef.current = 2
             setZone('footer')
-            setFooterIdx(1)
+            setFooterIdx(2)
           }
         }
         return
@@ -252,9 +256,10 @@ const TVSourceManagerModal = ({
         if (zoneRef.current === 'list' && rowColRef.current === 1) {
           rowColRef.current = 0
           setRowCol(0)
-        } else if (zoneRef.current === 'footer' && footerIdxRef.current === 1) {
-          footerIdxRef.current = 0
-          setFooterIdx(0)
+        } else if (zoneRef.current === 'footer' && footerIdxRef.current > 0) {
+          const next = (footerIdxRef.current - 1) as 0 | 1 | 2
+          footerIdxRef.current = next
+          setFooterIdx(next)
         }
         return
       }
@@ -263,9 +268,10 @@ const TVSourceManagerModal = ({
         if (zoneRef.current === 'list' && rowColRef.current === 0 && currentSources[rowIdxRef.current]) {
           rowColRef.current = 1
           setRowCol(1)
-        } else if (zoneRef.current === 'footer' && footerIdxRef.current === 0) {
-          footerIdxRef.current = 1
-          setFooterIdx(1)
+        } else if (zoneRef.current === 'footer' && footerIdxRef.current < 2) {
+          const next = (footerIdxRef.current + 1) as 0 | 1 | 2
+          footerIdxRef.current = next
+          setFooterIdx(next)
         }
       }
     })
@@ -299,8 +305,8 @@ const TVSourceManagerModal = ({
             <TVText variant="sectionTitle" style={styles.title}>音源管理</TVText>
             <TVText variant="caption" color={palette.subtext}>
               {sources.length > 0
-                ? `共 ${sources.length} 个可用音源 · OK 切换使用 · 按右键或长按 OK 管理/删除 · 返回键关闭`
-                : '当前没有可用音源 · 可点击下方「手机扫码导入」添加音源脚本'}
+                ? `共 ${sources.length} 個可用音源 · OK 切換使用 · 按右鍵或長按 OK 管理／刪除 · 返回鍵關閉`
+                : '目前沒有可用音源 · 可按下方「手機掃碼匯入」新增音源指令碼'}
             </TVText>
           </View>
         </View>
@@ -318,8 +324,8 @@ const TVSourceManagerModal = ({
           >
             {sources.length === 0 ? (
               <View style={styles.emptyBox}>
-                <TVText variant="body" color={palette.subtext}>暂无可用音源</TVText>
-                <TVText variant="caption" color={palette.dimText}>按 OK 打开手机扫码页即可导入自定义音源脚本</TVText>
+                <TVText variant="body" color={palette.subtext}>暫無可用音源</TVText>
+                <TVText variant="caption" color={palette.dimText}>按 OK 開啟手機掃碼頁即可匯入自訂音源指令碼</TVText>
               </View>
             ) : sources.map((src, index) => {
               const rowFocused = zone === 'list' && rowIdx === index && rowCol === 0
@@ -342,7 +348,7 @@ const TVSourceManagerModal = ({
                         color={rowFocused ? palette.focusSurfaceText : palette.text}
                         numberOfLines={1}
                       >
-                        {src.name}
+                        {tranditionalize(src.name)}
                       </TVText>
                       <TVText
                         variant="caption"
@@ -350,7 +356,7 @@ const TVSourceManagerModal = ({
                         style={styles.sourceDesc}
                         numberOfLines={1}
                       >
-                        {src.desc ? src.desc : src.id}
+                        {tranditionalize(src.desc ? src.desc : src.id)}
                       </TVText>
                     </View>
                     <View style={[
@@ -378,7 +384,7 @@ const TVSourceManagerModal = ({
                         ]}
                         numberOfLines={1}
                       >
-                        {src.active ? (src.activeBadge ? src.activeBadge : '● 使用中') : (src.status ? src.status : '可用')}
+                        {tranditionalize(src.active ? (src.activeBadge ? src.activeBadge : '● 使用中') : (src.status ? src.status : '可用'))}
                       </Text>
                     </View>
                   </Pressable>
@@ -425,7 +431,26 @@ const TVSourceManagerModal = ({
               ]}
               numberOfLines={1}
             >
-              手机扫码导入新音源
+              手機掃碼匯入新音源
+            </Text>
+          </Pressable>
+          <Pressable
+            onPress={onOpenLocalImport}
+            style={[
+              styles.footerBtn,
+              { backgroundColor: palette.accentBg, borderColor: palette.accentBorder },
+              zone === 'footer' && footerIdx === 1 ? [styles.footerBtnFocused, { backgroundColor: palette.focusBg, borderColor: palette.focusBorder }] : null,
+            ]}
+          >
+            <Text
+              style={[
+                styles.footerBtnText,
+                { color: zone === 'footer' && footerIdx === 1 ? palette.focusText : palette.accentText },
+                zone === 'footer' && footerIdx === 1 ? styles.footerBtnTextFocused : null,
+              ]}
+              numberOfLines={1}
+            >
+              本機匯入 .js
             </Text>
           </Pressable>
           <Pressable
@@ -433,14 +458,14 @@ const TVSourceManagerModal = ({
             style={[
               styles.footerBtn,
               { backgroundColor: palette.pillBg, borderColor: palette.border },
-              zone === 'footer' && footerIdx === 1 ? [styles.footerBtnFocused, { backgroundColor: palette.focusBg, borderColor: palette.focusBorder }] : null,
+              zone === 'footer' && footerIdx === 2 ? [styles.footerBtnFocused, { backgroundColor: palette.focusBg, borderColor: palette.focusBorder }] : null,
             ]}
           >
             <Text
               style={[
                 styles.footerBtnText,
-                { color: zone === 'footer' && footerIdx === 1 ? palette.focusText : palette.text },
-                zone === 'footer' && footerIdx === 1 ? styles.footerBtnTextFocused : null,
+                { color: zone === 'footer' && footerIdx === 2 ? palette.focusText : palette.text },
+                zone === 'footer' && footerIdx === 2 ? styles.footerBtnTextFocused : null,
               ]}
               numberOfLines={1}
             >
@@ -562,13 +587,14 @@ const styles: Record<string, ViewStyle | TextStyle> = {
   },
   footer: {
     flexDirection: 'row',
-    justifyContent: 'flex-end',
-    gap: tvSize(12),
+    justifyContent: 'space-between',
+    gap: tvSize(10),
     paddingTop: tvSize(4),
   },
   footerBtn: {
     minHeight: tvSize(48),
-    paddingHorizontal: tvSize(22),
+    flex: 1,
+    paddingHorizontal: tvSize(12),
     paddingVertical: tvSize(11),
     borderRadius: 999,
     alignItems: 'center',

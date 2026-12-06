@@ -7,7 +7,6 @@ import TVText from '@/components/TV/TVText'
 import TVButton from '@/components/TV/TVButton'
 import TVMusicRow from '@/components/TV/TVMusicRow'
 import TVGlassPanel from '@/components/TV/TVGlassPanel'
-import TVSearchKeyboard from '@/components/TV/TVSearchKeyboard'
 import Focusable from '@/components/TV/Focusable'
 import { showTVDialog, isTVDialogVisible, type TVDialogButtonConfig } from '@/components/TV/TVDialog'
 import { tvColors, tvFont, tvSize, tvTokens } from '@/theme/tv'
@@ -36,7 +35,6 @@ import {
 } from '@/core/tvSinger'
 import { playList } from '@/core/player/player'
 import { clearTVSearchHistory, loadTVSearchHistory, recordTVSearchHistory, removeTVSearchHistory } from '@/core/tvSearchHistory'
-import { useSettingValue } from '@/store/setting/hook'
 import { startTvLanSession } from '@/core/tvLan'
 import { debugLog, generateQRCodeBase64, onImeExit, onTVRemoteEvent, setImePassthrough } from '@/utils/nativeModules/utils'
 import { useTVFocusRef } from '@/components/TV/useTVFocusRef'
@@ -48,6 +46,7 @@ import { usePlayerMusicInfo } from '@/store/player/hook'
 import { useTVRemoteActions } from '@/utils/hooks/useTVRemoteActions'
 import { LIST_IDS } from '@/config/constant'
 import { tvText } from './labels'
+import { simplify } from '@/utils/simplify-chinese-main'
 import { createTVTabs, getMusicSubtitle, getSourceName } from './utils'
 import type { TVTabPanelProps } from './tvTabShell'
 import {
@@ -100,7 +99,7 @@ function TVSearch({
   const palette = useTVTheme()
   const musicInfo = usePlayerMusicInfo()
   const userLists = useMyList()
-  const searchSystemIme = !!useSettingValue('tv.searchSystemIme')
+  const searchSystemIme = true
   const [text, setText] = useState(initialKeyword ?? '')
   const [onlineHotWords, setOnlineHotWords] = useState<string[]>(() => getCachedOnlineHotSearch())
   const [onlineTipState, setOnlineTipState] = useState<{ query: string, list: string[] }>({ query: '', list: [] })
@@ -1004,8 +1003,8 @@ function TVSearch({
     const activeSource = sourceOverride ?? source
     // 首页搜索时同步并行检索歌手与歌单：无论停在哪个模式 Tab，切换即刻秒出且角标实时更新
     if (targetPage === 1) {
-      void runSingerSearch(keyword, activeSource, 1, searchModeRef.current === 'singer')
-      void runSonglistSearch(keyword, activeSource, 1, searchModeRef.current === 'songlist')
+      void runSingerSearch(simplify(keyword), activeSource, 1, searchModeRef.current === 'singer')
+      void runSonglistSearch(simplify(keyword), activeSource, 1, searchModeRef.current === 'songlist')
     }
     const seq = ++searchSeqRef.current
     const prevCount = targetPage > 1 ? results.length : 0
@@ -1017,7 +1016,8 @@ function TVSearch({
     }
     setError('')
     try {
-      const list = await search(keyword, targetPage, activeSource)
+      const searchKeyword = simplify(keyword)
+      const list = await search(searchKeyword, targetPage, activeSource)
       if (!mountedRef.current || seq !== searchSeqRef.current) return // 过期响应：已有更新的搜索在途/已完成，丢弃
       const nextList = [...list]
       const firstNewKey = targetPage > 1 && nextList.length > prevCount ? getResultKey(nextList[prevCount]) : null
@@ -1464,7 +1464,7 @@ function TVSearch({
     : searchMode === 'singer'
       ? singerLoading
       : songlistLoading
-  const keyboardHandle = getKeyboardHandle() ?? undefined
+  const keyboardHandle = undefined
   const rawKeyboardTopRowFocusUps = Array.from({ length: 10 }, (_, colIndex) => {
     if (hasHistory) {
       if (colIndex === 9) return clearHistoryHandle ?? lastHistoryHandle ?? lastHotHandle
@@ -1495,7 +1495,7 @@ function TVSearch({
             <TVText variant="pageTitle" style={styles.pageTitle}>{tvText.searchTitle}</TVText>
             <TVButton
               ref={lanSearchFocus.ref as any}
-              label="扫码输歌"
+              label="掃碼輸歌"
               tone="ghost"
               style={styles.lanSearchBtn}
               onPress={() => { void handleOpenLanSearch() }}
@@ -1521,7 +1521,7 @@ function TVSearch({
                   ref={inputRef}
                   value={text}
                   onChangeText={setText}
-                  placeholder="按 OK 调起电视输入法"
+                  placeholder="按 OK 開啟電視系統輸入法"
                   placeholderTextColor={palette.dimText}
                   style={[styles.inputInner, { color: palette.text }]}
                   returnKeyType="search"
@@ -1559,33 +1559,32 @@ function TVSearch({
             <TVButton ref={searchButtonFocus.ref as any} label={activeSearchLoading ? tvText.searching : tvText.search} tone="dark" onPress={() => { void handleSearch() }} hasTVPreferredFocus={!embedded} nextFocusUp={lanSearchHandle ?? getActiveTabHandle() ?? searchButtonHandle} nextFocusLeft={inputBoxHandle ?? getInputHandle() ?? searchButtonHandle} nextFocusRight={rightEntryHandle ?? searchButtonHandle} nextFocusDown={firstHotHandle ?? searchButtonHandle} />
           </View>
           <TVText variant="cardTitle" style={styles.blockTitle}>{showSuggest ? '猜你想搜' : tvText.hotSearch}</TVText>
-          <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.hotWrap} contentContainerStyle={styles.hotContent}>
-            {displayItems.map((item, index) => {
-              const selfHandle = getHotHandle(item.label) ?? undefined
-              return (
-                <Focusable
-                  key={item.label}
-                  ref={bindHotRef(item.label) as any}
-                  style={[
-                    styles.hotItem,
-                    showSuggest
-                      ? { backgroundColor: palette.accentBg, borderColor: palette.accentBorder }
-                      : { backgroundColor: palette.pillBg, borderColor: palette.border },
-                  ]}
-                  focusStyle={[styles.chipFocused, { backgroundColor: palette.focusBg, borderColor: palette.focusBorder }]}
-                  onPress={() => { void handleSearch(1, item.keyword) }}
-                  nextFocusLeft={getHotHandle(displayItems[index - 1]?.label) ?? selfHandle}
-                  nextFocusRight={getHotHandle(displayItems[index + 1]?.label) ?? rightEntryHandle ?? selfHandle}
-                  nextFocusUp={inputBoxHandle ?? searchButtonHandle ?? selfHandle}
-                  nextFocusDown={(hasHistory ? (firstHistoryHandle ?? clearHistoryHandle ?? keyboardHandle) : keyboardHandle) ?? selfHandle}
-                >
-                  {focused => (
-                    <TVText variant="body" color={focused ? palette.focusText : palette.text} style={focused ? styles.chipTextFocused : undefined}>{item.label}</TVText>
-                  )}
-                </Focusable>
-              )
-            })}
-          </ScrollView>
+          <View style={styles.hotWrap}>
+            <View style={styles.hotContent}>
+              {displayItems.map((item) => {
+                const selfHandle = getHotHandle(item.label) ?? undefined
+                return (
+                  <Focusable
+                    key={item.label}
+                    ref={bindHotRef(item.label) as any}
+                    style={[
+                      styles.hotItem,
+                      showSuggest
+                        ? { backgroundColor: palette.accentBg, borderColor: palette.accentBorder }
+                        : { backgroundColor: palette.pillBg, borderColor: palette.border },
+                    ]}
+                    focusStyle={[styles.chipFocused, { backgroundColor: palette.focusBg, borderColor: palette.focusBorder }]}
+                    onPress={() => { void handleSearch(1, item.keyword) }}
+                    nextFocusUp={inputBoxHandle ?? searchButtonHandle ?? selfHandle}
+                  >
+                    {focused => (
+                      <TVText variant="body" color={focused ? palette.focusText : palette.text} style={focused ? styles.chipTextFocused : undefined}>{item.label}</TVText>
+                    )}
+                  </Focusable>
+                )
+              })}
+            </View>
+          </View>
           {hasHistory && (
             <>
               <View style={styles.historyHeader}>
@@ -1638,7 +1637,7 @@ function TVSearch({
               </ScrollView>
             </>
           )}
-          <TVSearchKeyboard firstKeyRef={firstKeyboardKeyFocus} onFirstKeyReady={handleKeyboardFirstKeyReady} onKeyPress={handleKeyboardKey} onBackspace={handleKeyboardBackspace} onClear={handleKeyboardClear} onSubmit={handleKeyboardSubmit} nextFocusUp={hasHistory ? (lastHistoryHandle ?? clearHistoryHandle ?? lastHotHandle) : lastHotHandle} topRowFocusUpTargets={keyboardTopRowFocusUps} nextFocusRight={rightEntryHandle} />
+
         </TVGlassPanel>
         <TVGlassPanel style={[styles.resultPanel, { backgroundColor: palette.panelBg }]}>
           <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.sourceTabWrap} contentContainerStyle={styles.sourceTabContent}>
@@ -2059,8 +2058,8 @@ const styles: Record<string, ViewStyle | TextStyle | any> = {
   clearHistoryBtn: { minHeight: tvSize(28), borderRadius: 999, paddingHorizontal: tvSize(11), paddingVertical: tvSize(3), alignItems: 'center', justifyContent: 'center', borderWidth: 2 },
   clearHistoryBtnFocused: { transform: [{ scale: 1.04 }] },
   clearHistoryText: { fontWeight: '700' },
-  hotWrap: { marginTop: tvSize(8), marginBottom: tvSize(12), minHeight: tvSize(42), flexGrow: 0 },
-  hotContent: { flexDirection: 'row', gap: tvSize(8), alignItems: 'center', minHeight: tvSize(42), paddingHorizontal: tvSize(4), paddingRight: tvSize(10) },
+  hotWrap: { marginTop: tvSize(8), marginBottom: tvSize(12), alignSelf: 'stretch' },
+  hotContent: { flexDirection: 'row', flexWrap: 'wrap', gap: tvSize(8), alignItems: 'flex-start', paddingHorizontal: tvSize(4), paddingRight: tvSize(10) },
   hotItem: { minHeight: tvSize(34), borderRadius: 999, paddingHorizontal: tvSize(13), alignItems: 'center', justifyContent: 'center', borderWidth: 2 },
   chipFocused: { transform: [{ scale: 1.04 }] },
   chipTextFocused: { fontWeight: '900' },

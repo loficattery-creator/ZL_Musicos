@@ -73,7 +73,7 @@ const styles: Record<string, ViewStyle> = {
   rootLight: {
     backgroundColor: '#F2F4F8',
   },
-  // 浅色模式氛围色层次：保留封面柔和色调透出（约 24% 有效通透度），既具备首页沉浸感又保证黑字锐利可读
+  // 淺色模式氛圍色層次：保留封面柔和色調透出（約 24% 有效通透度），既具備首頁沉浸感又保證黑字銳利可讀
   lightAmbientImage: {
     opacity: 0.58,
   },

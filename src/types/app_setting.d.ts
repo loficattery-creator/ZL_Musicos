@@ -74,12 +74,10 @@ declare global {
       /**
        * TV 冷启动延迟 10 秒自动静默检查更新（有新版本弹窗提示）
        */
-      'tv.autoCheckUpdate': boolean
 
       /**
        * TV 用户在更新弹窗中点击「忽略」的版本号（冷启动自动检查跳过该版本，手动检查不受影响）
        */
-      'tv.ignoredUpdateVersion': string
 
       /**
        * TV 冷启动默认进入的主页面（与顶部 6-Tab 导航一一对应）

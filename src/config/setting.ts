@@ -49,6 +49,9 @@ export const initSetting = async() => {
     }
   }
 
+  // 強制啟用簡體轉繁體，確保既有安裝的設定也套用繁體歌詞顯示
+  setting = { ...(setting ?? {}), 'player.isS2t': true }
+
   // console.log(setting)
   const updatedSetting = updateSetting(setting, true)
   void saveData(storageDataPrefix.setting, updatedSetting.setting)
