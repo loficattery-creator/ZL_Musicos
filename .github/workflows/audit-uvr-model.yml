@@ -1,0 +1,44 @@
+name: Audit UVR accompaniment model
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - feature/ai-instrumental-mode
+    paths:
+      - ".github/workflows/audit-uvr-model.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  audit-uvr-model:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download official UVR model
+        shell: bash
+        run: |
+          set -euo pipefail
+          URL="https://github.com/k2-fsa/sherpa-onnx/releases/download/source-separation-models/UVR-MDX-NET-Voc_FT.onnx"
+          EXPECTED="e411182ce2c53541fefdcc99a8f46f2fe03978eb22038b9497c1d9d95a00fad4"
+          curl --fail --location --retry 3 "$URL" -o UVR-MDX-NET-Voc_FT.onnx
+          echo "$EXPECTED  UVR-MDX-NET-Voc_FT.onnx" | sha256sum --check
+          test "$(stat -c%s UVR-MDX-NET-Voc_FT.onnx)" -gt 1000000
+          file UVR-MDX-NET-Voc_FT.onnx | tee model-audit.txt
+          {
+            echo
+            echo "File size:"
+            stat -c '%s bytes' UVR-MDX-NET-Voc_FT.onnx
+            echo
+            echo "SHA-256:"
+            sha256sum UVR-MDX-NET-Voc_FT.onnx
+            echo
+            echo "Expected model:"
+            echo "$URL"
+          } | tee -a model-audit.txt
+      - name: Publish model audit report
+        uses: actions/upload-artifact@v4
+        with:
+          name: uvr-mdx-net-voc-ft-model-audit
+          path: model-audit.txt
+          retention-days: 14
