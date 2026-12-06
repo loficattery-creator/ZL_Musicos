@@ -38,7 +38,6 @@ export type TVPreferenceKey =
   | 'tv.searchSystemIme'
   | 'tv.startupTab'
   | 'tv.rememberLastSource'
-  | 'tv.autoCheckUpdate'
 
 export interface TVPreferenceItem {
   key: TVPreferenceKey
@@ -106,7 +105,7 @@ export const TV_PREFERENCE_GROUPS: TVPreferenceGroup[] = [
   {
     id: 'source_startup',
     title: '音源与启动',
-    subtitle: '管理默认启动页、冷启动音源恢复与自动更新策略',
+    subtitle: '管理默认啟動頁與冷啟動音源恢復',
     items: [
       {
         key: 'tv.startupTab',
@@ -119,11 +118,7 @@ export const TV_PREFERENCE_GROUPS: TVPreferenceGroup[] = [
         title: '启动时记住上次使用的音源',
         desc: '开启后重启 App 自动恢复上次选中的自定义/预置音源；若已删除则自动回退到可用预置源',
       },
-      {
-        key: 'tv.autoCheckUpdate',
-        title: '启动自动检查更新',
-        desc: '开启后每次启动约 10 秒自动静默检查新版本并弹窗提示，无新版本或离线不打扰',
-      },
+
     ],
   },
 ]
