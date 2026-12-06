@@ -43,7 +43,7 @@ const defaultSetting: LX.AppSetting = {
   'player.isShowLyricTranslation': false,
   'player.isShowLyricRoma': false,
   'player.isShowNotificationImage': true,
-  'player.isS2t': false,
+  'player.isS2t': true,
   'player.isShowBluetoothLyric': false,
   'player.isShowBluetoothFullLyric': false,
 
