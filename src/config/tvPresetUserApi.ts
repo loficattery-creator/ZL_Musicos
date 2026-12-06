@@ -14,4 +14,14 @@ export const TV_PRESET_USER_API_CANDIDATES = [
     homepage: 'https://cdn.jsdelivr.net/gh/pdone/lx-music-source@main/grass/latest.js',
     assetPath: 'script/tv-default-user-api.js',
   },
+  {
+    id: 'tv_preset_wildflower',
+    name: '野花🌷',
+    author: 'loficattery-creator',
+    homepage: '',
+    assetPath: 'script/tv-default-user-api-wildflower.js',
+    manualOnly: true,
+  },
 ] as const
+
+export const TV_AUTO_PRESET_USER_API_CANDIDATES = TV_PRESET_USER_API_CANDIDATES.filter(candidate => !('manualOnly' in candidate && candidate.manualOnly))

@@ -5,6 +5,7 @@ import TVTopTabs from '@/components/TV/TVTopTabs'
 import TVText from '@/components/TV/TVText'
 import TVGlassPanel from '@/components/TV/TVGlassPanel'
 import TVSourceManagerModal, { type TVSourceManagerItem } from '@/components/TV/TVSourceManagerModal'
+import ScriptImportExport, { type ScriptImportExportType } from '@/screens/Home/Views/Setting/settings/Basic/UserApiEditModal/ScriptImportExport'
 import { isTVDialogVisible, showTVDialog, type TVDialogButtonConfig } from '@/components/TV/TVDialog'
 import Focusable from '@/components/TV/Focusable'
 import { tvColors, tvFont, tvSize } from '@/theme/tv'
@@ -92,6 +93,7 @@ function TVSettings({
   const qualityRowFocus = useTVFocusRef()
   const lanRowFocus = useTVFocusRef()
   const [sourceModalVisible, setSourceModalVisible] = useState(false)
+  const localScriptImportRef = useRef<ScriptImportExportType>(null)
   const [qrImage, setQrImage] = useState('')
   // 二維碼對應的完整網址（含一次性 token）：顯示在二維碼下方——
   // 電腦模擬器測試時網路是 NAT 隔離的（手機掃了也連不進模擬器），可在電腦上
@@ -475,6 +477,11 @@ function TVSettings({
     void handleOpenLanImport()
   }
 
+  const handleOpenLocalImportFromSourceModal = () => {
+    setSourceModalVisible(false)
+    requestAnimationFrame(() => localScriptImportRef.current?.import())
+  }
+
   const sourceSubtitle = activeSource
     ? `當前使用：${activeSource.name}${maxSupportedQuality ? `${dot}最高 ${qualityShortLabel(maxSupportedQuality)}` : ''}${dot}共 ${allSources.length} 個可用音源`
     : (allSources.length > 0
@@ -708,8 +715,10 @@ function TVSettings({
         onSelect={src => { setApiSource(src.id) }}
         onManage={src => { showSourceActionMenu(src) }}
         onOpenLanImport={handleOpenLanFromSourceModal}
+        onOpenLocalImport={handleOpenLocalImportFromSourceModal}
         onClose={handleCloseSourceModal}
       />
+      <ScriptImportExport ref={localScriptImportRef} />
 
       {/* 手機側操作的結果彈窗統一走全域性 showTVDialog（本頁 Host 渲染），
           避免區域性彈窗與其他全域性彈窗疊加、雙彈窗同時吃按鍵 */}

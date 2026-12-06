@@ -25,6 +25,7 @@ interface Props {
   onSelect: (source: TVSourceManagerItem) => void
   onManage: (source: TVSourceManagerItem) => void
   onOpenLanImport: () => void
+  onOpenLocalImport: () => void
   onClose: () => void
 }
 
@@ -40,6 +41,7 @@ const TVSourceManagerModal = ({
   onSelect,
   onManage,
   onOpenLanImport,
+  onOpenLocalImport,
   onClose,
 }: Props) => {
   const palette = useTVTheme()
@@ -47,18 +49,18 @@ const TVSourceManagerModal = ({
   const [rowIdx, setRowIdx] = useState(0)
   // col: 0 = 整行（短按切换使用 / 长按管理），1 = 右侧「管理」按钮
   const [rowCol, setRowCol] = useState<0 | 1>(0)
-  // footerIdx: 0 = 手机扫码导入，1 = 完成
-  const [footerIdx, setFooterIdx] = useState<0 | 1>(1)
+  // footerIdx: 0 = 手机扫码导入，1 = 本机汇入，2 = 完成
+  const [footerIdx, setFooterIdx] = useState<0 | 1 | 2>(2)
 
   const zoneRef = useRef<FocusZone>('list')
   const rowIdxRef = useRef(0)
   const rowColRef = useRef<0 | 1>(0)
-  const footerIdxRef = useRef<0 | 1>(1)
+  const footerIdxRef = useRef<0 | 1 | 2>(2)
   const sourcesRef = useRef(sources)
   sourcesRef.current = sources
 
-  const callbacksRef = useRef({ onSelect, onManage, onOpenLanImport, onClose })
-  callbacksRef.current = { onSelect, onManage, onOpenLanImport, onClose }
+  const callbacksRef = useRef({ onSelect, onManage, onOpenLanImport, onOpenLocalImport, onClose })
+  callbacksRef.current = { onSelect, onManage, onOpenLanImport, onOpenLocalImport, onClose }
 
   const scrollRef = useRef<ScrollView>(null)
   const scrollYRef = useRef(0)
@@ -160,6 +162,7 @@ const TVSourceManagerModal = ({
               triggerManageCurrent()
             } else if (zoneRef.current === 'footer') {
               if (footerIdxRef.current === 0) callbacksRef.current.onOpenLanImport()
+              else if (footerIdxRef.current === 1) callbacksRef.current.onOpenLocalImport()
               else callbacksRef.current.onClose()
             }
             return
@@ -238,9 +241,9 @@ const TVSourceManagerModal = ({
             scrollRowIntoView(next)
           } else {
             zoneRef.current = 'footer'
-            footerIdxRef.current = 1
+            footerIdxRef.current = 2
             setZone('footer')
-            setFooterIdx(1)
+            setFooterIdx(2)
           }
         }
         return
@@ -252,9 +255,10 @@ const TVSourceManagerModal = ({
         if (zoneRef.current === 'list' && rowColRef.current === 1) {
           rowColRef.current = 0
           setRowCol(0)
-        } else if (zoneRef.current === 'footer' && footerIdxRef.current === 1) {
-          footerIdxRef.current = 0
-          setFooterIdx(0)
+        } else if (zoneRef.current === 'footer' && footerIdxRef.current > 0) {
+          const next = (footerIdxRef.current - 1) as 0 | 1 | 2
+          footerIdxRef.current = next
+          setFooterIdx(next)
         }
         return
       }
@@ -263,9 +267,10 @@ const TVSourceManagerModal = ({
         if (zoneRef.current === 'list' && rowColRef.current === 0 && currentSources[rowIdxRef.current]) {
           rowColRef.current = 1
           setRowCol(1)
-        } else if (zoneRef.current === 'footer' && footerIdxRef.current === 0) {
-          footerIdxRef.current = 1
-          setFooterIdx(1)
+        } else if (zoneRef.current === 'footer' && footerIdxRef.current < 2) {
+          const next = (footerIdxRef.current + 1) as 0 | 1 | 2
+          footerIdxRef.current = next
+          setFooterIdx(next)
         }
       }
     })
@@ -429,18 +434,37 @@ const TVSourceManagerModal = ({
             </Text>
           </Pressable>
           <Pressable
-            onPress={onClose}
+            onPress={onOpenLocalImport}
             style={[
               styles.footerBtn,
-              { backgroundColor: palette.pillBg, borderColor: palette.border },
+              { backgroundColor: palette.accentBg, borderColor: palette.accentBorder },
               zone === 'footer' && footerIdx === 1 ? [styles.footerBtnFocused, { backgroundColor: palette.focusBg, borderColor: palette.focusBorder }] : null,
             ]}
           >
             <Text
               style={[
                 styles.footerBtnText,
-                { color: zone === 'footer' && footerIdx === 1 ? palette.focusText : palette.text },
+                { color: zone === 'footer' && footerIdx === 1 ? palette.focusText : palette.accentText },
                 zone === 'footer' && footerIdx === 1 ? styles.footerBtnTextFocused : null,
+              ]}
+              numberOfLines={1}
+            >
+              本機匯入 .js
+            </Text>
+          </Pressable>
+          <Pressable
+            onPress={onClose}
+            style={[
+              styles.footerBtn,
+              { backgroundColor: palette.pillBg, borderColor: palette.border },
+              zone === 'footer' && footerIdx === 2 ? [styles.footerBtnFocused, { backgroundColor: palette.focusBg, borderColor: palette.focusBorder }] : null,
+            ]}
+          >
+            <Text
+              style={[
+                styles.footerBtnText,
+                { color: zone === 'footer' && footerIdx === 2 ? palette.focusText : palette.text },
+                zone === 'footer' && footerIdx === 2 ? styles.footerBtnTextFocused : null,
               ]}
               numberOfLines={1}
             >
@@ -562,13 +586,14 @@ const styles: Record<string, ViewStyle | TextStyle> = {
   },
   footer: {
     flexDirection: 'row',
-    justifyContent: 'flex-end',
-    gap: tvSize(12),
+    justifyContent: 'space-between',
+    gap: tvSize(10),
     paddingTop: tvSize(4),
   },
   footerBtn: {
     minHeight: tvSize(48),
-    paddingHorizontal: tvSize(22),
+    flex: 1,
+    paddingHorizontal: tvSize(12),
     paddingVertical: tvSize(11),
     borderRadius: 999,
     alignItems: 'center',

@@ -6,14 +6,14 @@ import { parseUserApiScriptMeta, pickNextCyclicPresetIndex } from '@/core/userAp
 import { getCachedIsTV } from '@/utils/tvMode'
 import { updateSetting } from '@/core/common'
 import settingState from '@/store/setting/state'
-import { TV_PRESET_USER_API_CANDIDATES } from '@/config/tvPresetUserApi'
+import { TV_PRESET_USER_API_CANDIDATES, TV_AUTO_PRESET_USER_API_CANDIDATES } from '@/config/tvPresetUserApi'
 
 export type TVPresetUserApiCandidate = typeof TV_PRESET_USER_API_CANDIDATES[number]
 let activeCandidateIndex = -1
 const triedPresetIds = new Set<string>()
 
 export const syncActiveTVPresetCandidate = (apiId: string, resetTried = true) => {
-  const idx = TV_PRESET_USER_API_CANDIDATES.findIndex(item => item.id === apiId)
+  const idx = TV_AUTO_PRESET_USER_API_CANDIDATES.findIndex(item => item.id === apiId)
   if (idx >= 0) {
     activeCandidateIndex = idx
     if (resetTried) {
@@ -70,7 +70,7 @@ export const ensureTVPresetUserApi = async() => {
 
   triedPresetIds.clear()
   const removedSources = settingState.setting['common.tvRemovedSources'] ?? []
-  for (const [index, candidate] of TV_PRESET_USER_API_CANDIDATES.entries()) {
+  for (const [index, candidate] of TV_AUTO_PRESET_USER_API_CANDIDATES.entries()) {
     if (removedSources.includes(candidate.id)) continue
     try {
       activeCandidateIndex = index
@@ -88,17 +88,17 @@ export const tryNextTVPresetUserApiCandidate = async(failedId?: string) => {
   if (!getCachedIsTV()) return false
   const removedSources = settingState.setting['common.tvRemovedSources'] ?? []
   if (failedId) triedPresetIds.add(failedId)
-  const failedIndex = failedId ? TV_PRESET_USER_API_CANDIDATES.findIndex(item => item.id === failedId) : -1
+  const failedIndex = failedId ? TV_AUTO_PRESET_USER_API_CANDIDATES.findIndex(item => item.id === failedId) : -1
   const baseIndex = failedIndex >= 0 ? failedIndex : activeCandidateIndex
   const nextIndex = pickNextCyclicPresetIndex({
-    presetIds: TV_PRESET_USER_API_CANDIDATES.map(item => item.id),
+    presetIds: TV_AUTO_PRESET_USER_API_CANDIDATES.map(item => item.id),
     baseIndex,
     removedSources,
     triedIds: triedPresetIds,
   })
   if (nextIndex < 0) return false
   activeCandidateIndex = nextIndex
-  const candidate = TV_PRESET_USER_API_CANDIDATES[nextIndex]
+  const candidate = TV_AUTO_PRESET_USER_API_CANDIDATES[nextIndex]
   await loadTVPresetUserApiCandidate(candidate, true)
   return true
 }
