@@ -83,7 +83,7 @@ function TVHome({ componentId }: { componentId: string }) {
   const isPlay = useIsPlay()
   const isPlayRef = useRef(isPlay)
   isPlayRef.current = isPlay
-  const pactAccepted = useSettingValue('tv.pactAccepted')
+  const pactAccepted = true
   const pactAcceptedRef = useRef(pactAccepted)
   pactAcceptedRef.current = pactAccepted
   const startupTab = resolveTVStartupTab(useSettingValue('tv.startupTab'))
@@ -91,7 +91,7 @@ function TVHome({ componentId }: { componentId: string }) {
   // ── 方案 C 單容器 6-Tab 主殼狀態 ───────────────────────────────────────────
   const [activeTab, setActiveTab] = useState<TVStartupTab>(() => {
     const decision = resolveStartupTabAction({
-      pactAccepted: settingState.setting['tv.pactAccepted'],
+      pactAccepted: true,
       startupTab: resolveTVStartupTab(settingState.setting['tv.startupTab']),
       alreadyConsumedThisSession: startupTabConsumedThisSession,
     })
