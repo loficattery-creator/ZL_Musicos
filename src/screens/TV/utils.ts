@@ -3,6 +3,7 @@ import { pushTVHistoryScreen, pushTVMyListScreen, pushTVPreferencesScreen, pushT
 import type { TVTabItem } from '@/components/TV/TVTopTabs'
 import type { TVStartupTab } from './tvPreferences'
 import { dot, tvText } from './labels'
+import { langS2T } from '@/utils'
 
 type TVMusicLike = Partial<LX.Music.MusicInfo> & Partial<LX.Player.MusicInfo>
 
@@ -54,7 +55,19 @@ export const createTVTabs = (
 
 export const normalizeMusicInfo = (musicInfo?: LX.Player.PlayMusic | LX.Player.MusicInfo | LX.Music.MusicInfo | null) => {
   if (!musicInfo) return emptyMusicInfo
-  return ('progress' in musicInfo ? musicInfo.metadata.musicInfo : musicInfo) as TVMusicLike
+  const info = ('progress' in musicInfo ? musicInfo.metadata.musicInfo : musicInfo) as TVMusicLike
+  return {
+    ...info,
+    name: typeof info.name === 'string' ? langS2T(info.name) : info.name,
+    singer: typeof info.singer === 'string' ? langS2T(info.singer) : info.singer,
+    album: typeof info.album === 'string' ? langS2T(info.album) : info.album,
+    meta: info.meta
+      ? {
+          ...info.meta,
+          albumName: typeof info.meta.albumName === 'string' ? langS2T(info.meta.albumName) : info.meta.albumName,
+        }
+      : info.meta,
+  } as TVMusicLike
 }
 
 export const getAlbumName = (musicInfo?: TVMusicLike | null) => musicInfo?.meta?.albumName ?? musicInfo?.album ?? ''
