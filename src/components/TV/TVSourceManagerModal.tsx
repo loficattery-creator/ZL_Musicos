@@ -6,6 +6,7 @@ import { registerTVBack } from './tvBackManager'
 import { isTVDialogVisible } from './TVDialog'
 import { isTVPactModalVisible } from './TVPactModal'
 import TVText from './TVText'
+import { tranditionalize } from '@/utils/simplify-chinese-main'
 import { tvFont, tvSize } from '@/theme/tv'
 import { useTVTheme } from '@/theme/tvTheme'
 
@@ -347,7 +348,7 @@ const TVSourceManagerModal = ({
                         color={rowFocused ? palette.focusSurfaceText : palette.text}
                         numberOfLines={1}
                       >
-                        {src.name}
+                        {tranditionalize(src.name)}
                       </TVText>
                       <TVText
                         variant="caption"
@@ -355,7 +356,7 @@ const TVSourceManagerModal = ({
                         style={styles.sourceDesc}
                         numberOfLines={1}
                       >
-                        {src.desc ? src.desc : src.id}
+                        {tranditionalize(src.desc ? src.desc : src.id)}
                       </TVText>
                     </View>
                     <View style={[
@@ -383,7 +384,7 @@ const TVSourceManagerModal = ({
                         ]}
                         numberOfLines={1}
                       >
-                        {src.active ? (src.activeBadge ? src.activeBadge : '● 使用中') : (src.status ? src.status : '可用')}
+                        {tranditionalize(src.active ? (src.activeBadge ? src.activeBadge : '● 使用中') : (src.status ? src.status : '可用'))}
                       </Text>
                     </View>
                   </Pressable>
