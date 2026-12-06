@@ -1559,33 +1559,32 @@ function TVSearch({
             <TVButton ref={searchButtonFocus.ref as any} label={activeSearchLoading ? tvText.searching : tvText.search} tone="dark" onPress={() => { void handleSearch() }} hasTVPreferredFocus={!embedded} nextFocusUp={lanSearchHandle ?? getActiveTabHandle() ?? searchButtonHandle} nextFocusLeft={inputBoxHandle ?? getInputHandle() ?? searchButtonHandle} nextFocusRight={rightEntryHandle ?? searchButtonHandle} nextFocusDown={firstHotHandle ?? searchButtonHandle} />
           </View>
           <TVText variant="cardTitle" style={styles.blockTitle}>{showSuggest ? '猜你想搜' : tvText.hotSearch}</TVText>
-          <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.hotWrap} contentContainerStyle={styles.hotContent}>
-            {displayItems.map((item, index) => {
-              const selfHandle = getHotHandle(item.label) ?? undefined
-              return (
-                <Focusable
-                  key={item.label}
-                  ref={bindHotRef(item.label) as any}
-                  style={[
-                    styles.hotItem,
-                    showSuggest
-                      ? { backgroundColor: palette.accentBg, borderColor: palette.accentBorder }
-                      : { backgroundColor: palette.pillBg, borderColor: palette.border },
-                  ]}
-                  focusStyle={[styles.chipFocused, { backgroundColor: palette.focusBg, borderColor: palette.focusBorder }]}
-                  onPress={() => { void handleSearch(1, item.keyword) }}
-                  nextFocusLeft={getHotHandle(displayItems[index - 1]?.label) ?? selfHandle}
-                  nextFocusRight={getHotHandle(displayItems[index + 1]?.label) ?? rightEntryHandle ?? selfHandle}
-                  nextFocusUp={inputBoxHandle ?? searchButtonHandle ?? selfHandle}
-                  nextFocusDown={(hasHistory ? (firstHistoryHandle ?? clearHistoryHandle ?? keyboardHandle) : keyboardHandle) ?? selfHandle}
-                >
-                  {focused => (
-                    <TVText variant="body" color={focused ? palette.focusText : palette.text} style={focused ? styles.chipTextFocused : undefined}>{item.label}</TVText>
-                  )}
-                </Focusable>
-              )
-            })}
-          </ScrollView>
+          <View style={styles.hotWrap}>
+            <View style={styles.hotContent}>
+              {displayItems.map((item) => {
+                const selfHandle = getHotHandle(item.label) ?? undefined
+                return (
+                  <Focusable
+                    key={item.label}
+                    ref={bindHotRef(item.label) as any}
+                    style={[
+                      styles.hotItem,
+                      showSuggest
+                        ? { backgroundColor: palette.accentBg, borderColor: palette.accentBorder }
+                        : { backgroundColor: palette.pillBg, borderColor: palette.border },
+                    ]}
+                    focusStyle={[styles.chipFocused, { backgroundColor: palette.focusBg, borderColor: palette.focusBorder }]}
+                    onPress={() => { void handleSearch(1, item.keyword) }}
+                    nextFocusUp={inputBoxHandle ?? searchButtonHandle ?? selfHandle}
+                  >
+                    {focused => (
+                      <TVText variant="body" color={focused ? palette.focusText : palette.text} style={focused ? styles.chipTextFocused : undefined}>{item.label}</TVText>
+                    )}
+                  </Focusable>
+                )
+              })}
+            </View>
+          </View>
           {hasHistory && (
             <>
               <View style={styles.historyHeader}>
@@ -2059,8 +2058,8 @@ const styles: Record<string, ViewStyle | TextStyle | any> = {
   clearHistoryBtn: { minHeight: tvSize(28), borderRadius: 999, paddingHorizontal: tvSize(11), paddingVertical: tvSize(3), alignItems: 'center', justifyContent: 'center', borderWidth: 2 },
   clearHistoryBtnFocused: { transform: [{ scale: 1.04 }] },
   clearHistoryText: { fontWeight: '700' },
-  hotWrap: { marginTop: tvSize(8), marginBottom: tvSize(12), minHeight: tvSize(42), flexGrow: 0 },
-  hotContent: { flexDirection: 'row', gap: tvSize(8), alignItems: 'center', minHeight: tvSize(42), paddingHorizontal: tvSize(4), paddingRight: tvSize(10) },
+  hotWrap: { marginTop: tvSize(8), marginBottom: tvSize(12), alignSelf: 'stretch' },
+  hotContent: { flexDirection: 'row', flexWrap: 'wrap', gap: tvSize(8), alignItems: 'flex-start', paddingHorizontal: tvSize(4), paddingRight: tvSize(10) },
   hotItem: { minHeight: tvSize(34), borderRadius: 999, paddingHorizontal: tvSize(13), alignItems: 'center', justifyContent: 'center', borderWidth: 2 },
   chipFocused: { transform: [{ scale: 1.04 }] },
   chipTextFocused: { fontWeight: '900' },
