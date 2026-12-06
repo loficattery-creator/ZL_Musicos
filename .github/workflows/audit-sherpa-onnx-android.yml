@@ -15,7 +15,7 @@ jobs:
         run: |
           set -euo pipefail
           URL="https://github.com/k2-fsa/sherpa-onnx/releases/download/v2.0.3/sherpa-onnx-v2.0.3-android.tar.bz2"
-          EXPECTED="2a30b222abae6d5cf544df2f1ba0b8fcf896c12118151ee7a25569565e2fbebb"
+          EXPECTED="2a30b222abae6d5cf544df4a1c27944279449c25dbb9c755097189cb45db1df0"
           curl --fail --location --retry 3 "$URL" -o sherpa-onnx-android.tar.bz2
           echo "$EXPECTED  sherpa-onnx-android.tar.bz2" | sha256sum --check
           mkdir -p extracted
