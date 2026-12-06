@@ -1,0 +1,79 @@
+name: Build UVR JNI Android arm64
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - feature/ai-instrumental-mode
+    paths:
+      - 'android/app/src/main/cpp/**'
+      - '.github/workflows/build-uvr-jni.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  build-arm64:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Android SDK and NDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install pinned NDK and CMake
+        shell: bash
+        run: |
+          set -euo pipefail
+          sdkmanager "ndk;26.1.10909125" "cmake;3.22.1"
+          echo "ANDROID_NDK_HOME=$ANDROID_SDK_ROOT/ndk/26.1.10909125" >> "$GITHUB_ENV"
+
+      - name: Download and stage audited sherpa-onnx v2.0.3
+        shell: bash
+        run: |
+          set -euo pipefail
+          URL="https://github.com/k2-fsa/sherpa-onnx/releases/download/v2.0.3/sherpa-onnx-v2.0.3-android.tar.bz2"
+          EXPECTED="2a30b222abae6d5cf544df4a1c27944279449c25dbb9c755097189cb45db1df0"
+          curl --fail --location --retry 3 "$URL" -o sherpa-onnx-android.tar.bz2
+          echo "$EXPECTED  sherpa-onnx-android.tar.bz2" | sha256sum --check
+          mkdir -p extracted
+          tar -xjf sherpa-onnx-android.tar.bz2 -C extracted
+          HEADER="$(find extracted -type f -path '*/sherpa-onnx/c-api/c-api.h' -print -quit)"
+          test -n "$HEADER"
+          HEADER_ROOT="${HEADER%/sherpa-onnx/c-api/c-api.h}"
+          DEST="android/app/src/main/third_party/sherpa-onnx"
+          mkdir -p "$DEST/include" "$DEST/jniLibs/arm64-v8a"
+          cp -a "$HEADER_ROOT/sherpa-onnx" "$DEST/include/"
+          while IFS= read -r LIB; do
+            if file "$LIB" | grep -q 'ARM aarch64'; then
+              cp "$LIB" "$DEST/jniLibs/arm64-v8a/"
+            fi
+          done < <(find extracted -type f -name '*.so' | sort)
+          for LIB in libsherpa-onnx-c-api.so libsherpa-onnx-cxx-api.so libonnxruntime.so; do
+            test -s "$DEST/jniLibs/arm64-v8a/$LIB"
+          done
+          echo "Staged libraries:"
+          find "$DEST/jniLibs/arm64-v8a" -maxdepth 1 -type f -printf '%f\n' | sort
+
+      - name: Configure and compile JNI bridge
+        shell: bash
+        run: |
+          set -euo pipefail
+          cmake -S android/app/src/main/cpp -B build/uvr-jni \
+            -DCMAKE_TOOLCHAIN_FILE="$ANDROID_NDK_HOME/build/cmake/android.toolchain.cmake" \
+            -DANDROID_ABI=arm64-v8a \
+            -DANDROID_PLATFORM=android-21 \
+            -DCMAKE_BUILD_TYPE=Release
+          cmake --build build/uvr-jni --parallel 2
+          test -s build/uvr-jni/libuvr-source-separation-jni.so
+          file build/uvr-jni/libuvr-source-separation-jni.so
+          readelf -h build/uvr-jni/libuvr-source-separation-jni.so | grep -E 'Class:|Machine:'
+
+      - name: Upload compiled JNI library
+        uses: actions/upload-artifact@v4
+        with:
+          name: uvr-source-separation-jni-arm64
+          path: build/uvr-jni/libuvr-source-separation-jni.so
+          if-no-files-found: error
+          retention-days: 14
