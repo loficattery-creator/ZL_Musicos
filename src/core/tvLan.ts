@@ -26,6 +26,7 @@ import { normalizeSearchHistory } from '@/core/tvSearchHistoryLogic'
 import { TV_PRESET_USER_API_CANDIDATES } from '@/config/tvPresetUserApi'
 import apiSourceInfo from '@/utils/musicSdk/api-source-info'
 import { httpFetch } from '@/utils/request'
+import { tranditionalize } from '@/utils/simplify-chinese-main'
 
 /**
  * TV 局域网手机互联会话（v1.9.25 全局单例化）。
@@ -59,7 +60,7 @@ export const subscribeTvLanSession = (listener: (state: TvLanSessionState) => vo
 }
 
 const showLanResult = (title: string, message: string) => {
-  showTVDialog({ title, message, buttons: [{ label: tvText.knowIt, tone: 'primary' }] })
+  showTVDialog({ title: tranditionalize(title), message: tranditionalize(message), buttons: [{ label: tvText.knowIt, tone: 'primary' }] })
 }
 
 // ---------- 快照推送（手机页轮询读取的数据源） ----------
@@ -78,14 +79,14 @@ const pushSourcesSnapshot = () => {
     const sources = [
       ...userApiList.map(item => ({
         id: item.id,
-        name: item.name,
+        name: tranditionalize(item.name),
         isUser: true,
       })),
       ...TV_PRESET_USER_API_CANDIDATES.filter(item => !removedSources.includes(item.id)).map(item => ({
-        id: item.id, name: getSourceName(item.id), isUser: false,
+        id: item.id, name: tranditionalize(getSourceName(item.id)), isUser: false,
       })),
       ...apiSourceInfo.filter(item => !removedSources.includes(item.id)).map(item => ({
-        id: item.id, name: getSourceName(item.id) || item.name, isUser: false,
+        id: item.id, name: tranditionalize(getSourceName(item.id) || item.name), isUser: false,
       })),
     ]
     void pushLanSources(JSON.stringify({ sources: sources.map(src => ({ ...src, active: apiSource === src.id })) }))
@@ -100,7 +101,7 @@ const pushSonglistsSnapshot = async() => {
     // allSettled：单个歌单读取失败只丢那一项，不拖垮整个快照（v1.9.24 实测教训）
     const settled = await Promise.allSettled(userSonglists.map(async(item) => ({
       id: item.id,
-      name: item.name,
+      name: tranditionalize(item.name),
       count: (await getListMusics(item.id)).length,
     })))
     const lists = settled
@@ -261,7 +262,7 @@ const handleLanEvent = async(action: string, payload: string) => {
       }
       await createList({ name, list: [] })
       const createdMessage = `已新建歌单「${name}」`
-      global.app_event.songlistImportResult({ ok: true, message: createdMessage })
+      global.app_event.songlistImportResult({ ok: true, message: tranditionalize(createdMessage) })
       showLanResult('新建歌单', createdMessage)
     } else if (action === 'sync-config') {
       // 手机页数据同步配置（v1.9.25 老板拍板：数据同步的全部操作都在手机网页做）
@@ -306,7 +307,7 @@ const handleLanEvent = async(action: string, payload: string) => {
       }
       await updateUserList(infos)
       const renamedMessage = `已重命名 ${infos.length} 个歌单`
-      global.app_event.songlistImportResult({ ok: true, message: renamedMessage })
+      global.app_event.songlistImportResult({ ok: true, message: tranditionalize(renamedMessage) })
       showLanResult(tvText.renameDone, renamedMessage)
     } else if (action === 'songlist-remove') {
       // 手机页删除歌单：唯一的删除入口
@@ -322,7 +323,7 @@ const handleLanEvent = async(action: string, payload: string) => {
       }
       await removeUserList(existingIds)
       const removedMessage = existingIds.length > 1 ? `已删除 ${existingIds.length} 个歌单` : '已删除歌单'
-      global.app_event.songlistImportResult({ ok: true, message: removedMessage })
+      global.app_event.songlistImportResult({ ok: true, message: tranditionalize(removedMessage) })
       showLanResult(tvText.deleteSonglistDone, removedMessage)
     } else if (action === 'songlist-export') {
       // 手机页导出歌单：打包成洛雪 playList_v2 JSON，手机端下载保存
@@ -342,7 +343,7 @@ const handleLanEvent = async(action: string, payload: string) => {
     }
   } catch (err: unknown) {
     const message = err instanceof Error ? err.message : '手机操作失败'
-    global.app_event.songlistImportResult({ ok: false, message })
+    global.app_event.songlistImportResult({ ok: false, message: tranditionalize(message) })
     showLanResult(tvText.importFailed, message)
   }
 }
