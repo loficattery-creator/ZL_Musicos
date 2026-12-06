@@ -10,7 +10,7 @@ export interface FocusableProps extends Omit<PressableProps, 'children'> {
   onLongPress?: PressableProps['onLongPress']
   onTVFocusChange?: (focused: boolean) => void
   hasTVPreferredFocus?: boolean
-  /** 仅标记为 JS 焦点引擎兜底 preferred（不下发原生 hasTVPreferredFocus，避免切 Tab 时原生抢焦） */
+  /** 僅標記為 JS 焦點引擎兜底 preferred（不下發原生 hasTVPreferredFocus，避免切 Tab 時原生搶焦） */
   tvPreferredFallback?: boolean
   forceFocused?: boolean
   nextFocusUp?: number
@@ -66,14 +66,14 @@ const Focusable = forwardRef<ComponentRef<typeof Pressable>, FocusableProps>(({
       longPressFiredRef.current = false
       return
     }
-    // 长按检测已由 TVRemoteFocusController 通过 repeat 事件处理
-    // 这里直接触发短按（无延迟）
+    // 長按檢測已由 TVRemoteFocusController 通過 repeat 事件處理
+    // 這裡直接觸發短按（無延遲）
     ;(onPress as unknown as () => void)()
   }, [onPress])
 
   const handleLongPress = useCallback(() => {
     longPressFiredRef.current = true
-    // TV 侧长按回调均不消费手势事件参数（类型来自 PressableProps，签名要求一个 event）
+    // TV 側長按回撥均不消費手勢事件引數（型別來自 PressableProps，簽名要求一個 event）
     ;(onLongPress as unknown as () => void)()
   }, [onLongPress])
 
@@ -92,15 +92,15 @@ const Focusable = forwardRef<ComponentRef<typeof Pressable>, FocusableProps>(({
     onBlur?.(event)
   }, [onBlur, setTVFocused])
 
-  // 外部直接控制视觉焦点状态：不走 useEffect（会被引擎回调覆盖），
-  // 直接在样式计算里用 focused || forceFocused，React 渲染 100% 可靠
+  // 外部直接控制視覺焦點狀態：不走 useEffect（會被引擎回撥覆蓋），
+  // 直接在樣式計算裡用 focused || forceFocused，React 渲染 100% 可靠
 
   useEffect(() => {
     const node = nativeRef.current
-    // 注册时即携带 preferred：挂载路径的初始焦点调度由 registerTVFocusTarget 内部触发。
-    // 旧版性在 update effect 里重复调度，导致【任何父组件重渲染】都会把焦点抢回
-    // preferred 项——设置页睡眠定时的每秒重渲染让焦点在音源列表前两项间来回跳
-    // （09-22 老板实测）。初始焦点只该在挂载时发生一次，不随重渲染发生。
+    // 註冊時即攜帶 preferred：掛載路徑的初始焦點排程由 registerTVFocusTarget 內部觸發。
+    // 舊版性在 update effect 裡重複排程，導致【任何父元件重渲染】都會把焦點搶回
+    // preferred 項——設定頁睡眠定時的每秒重渲染讓焦點在音源列表前兩項間來回跳
+    // （09-22 老闆實測）。初始焦點只該在掛載時發生一次，不隨重渲染髮生。
     const id = registerTVFocusTarget(focusScopeId, node, Boolean(hasTVPreferredFocus) || Boolean(tvPreferredFallback))
     targetIdRef.current = id
     const unsubscribe = subscribeTVTargetFocusState(id, setTVFocused)
@@ -128,8 +128,8 @@ const Focusable = forwardRef<ComponentRef<typeof Pressable>, FocusableProps>(({
     })
   }, [focusScopeId, hasTVPreferredFocus, tvPreferredFallback, nextFocusDown, nextFocusLeft, nextFocusRight, nextFocusUp, onPress, triggerTVPress, onLongPress, handleLongPress])
 
-  // RN 0.73 的 PressableProps 类型未收录 TV 焦点属性（hasTVPreferredFocus / nextFocus*，
-  // 运行时有效——原生 View 层支持），这里整体断言绕过类型缺口
+  // RN 0.73 的 PressableProps 型別未收錄 TV 焦點屬性（hasTVPreferredFocus / nextFocus*，
+  // 執行時有效——原生 View 層支持），這裡整體斷言繞過型別缺口
   const tvFocusProps = { hasTVPreferredFocus, nextFocusDown, nextFocusLeft, nextFocusRight, nextFocusUp } as unknown as PressableProps
 
   const isFocused = focused || !!forceFocused
@@ -165,8 +165,8 @@ const styles: Record<string, ViewStyle> = {
     borderWidth: 2,
     borderColor: 'transparent',
   },
-  // 焦点态对齐 Apple tvOS / Material 3 TV（单层高对比，拒绝 Android 硬边灰块 elevation）：
-  // 纯白高光描边 + 明亮表面提亮，10 英尺外一眼锁定当前焦点
+  // 焦點態對齊 Apple tvOS / Material 3 TV（單層高對比，拒絕 Android 硬邊灰塊 elevation）：
+  // 純白高光描邊 + 明亮表面提亮，10 英尺外一眼鎖定當前焦點
   focused: {
     borderColor: tvColors.focusRing,
     backgroundColor: 'rgba(255,255,255,0.16)',
