@@ -73,8 +73,8 @@ import pkg from '../../../package.json'
 type FocusNode = ComponentRef<typeof Focusable> | null
 type FocusRefMap = Record<string, FocusNode>
 
-// 构建标记自动跟随 package.json（v1.9.25 教训：手工维护的版本号一定会忘——
-// 226 之后连出 9 个构建标记纹丝不动，用户拿着旧包当新包测）
+// 構建標記自動跟隨 package.json（v1.9.25 教訓：手工維護的版本號一定會忘——
+// 226 之後連出 9 個構建標記紋絲不動，使用者拿著舊包當新包測）
 const BUILD_VERSION = (pkg as { version?: string }).version ?? ''
 const BUILD_CODE = String((pkg as { versionCode?: number }).versionCode ?? '')
 const STARTUP_UPDATE_DELAY_MS = 10_000
@@ -92,7 +92,7 @@ function TVHome({ componentId }: { componentId: string }) {
   pactAcceptedRef.current = pactAccepted
   const startupTab = resolveTVStartupTab(useSettingValue('tv.startupTab'))
 
-  // ── 方案 C 单容器 6-Tab 主壳状态 ───────────────────────────────────────────
+  // ── 方案 C 單容器 6-Tab 主殼狀態 ───────────────────────────────────────────
   const [activeTab, setActiveTab] = useState<TVStartupTab>(() => {
     const decision = resolveStartupTabAction({
       pactAccepted: settingState.setting['tv.pactAccepted'],
@@ -119,10 +119,10 @@ function TVHome({ componentId }: { componentId: string }) {
   const contentPrimaryNodeRef = useRef<FocusNode>(null)
   const lastFocusedNodeBeforeLeaveRef = useRef<FocusNode>(null)
   const scrollTopCallbackRef = useRef<(() => void) | null>(null)
-  // 冷启动直接落内容首焦点；平时顶栏 ← / → 切换时置 false（焦点稳留顶栏）
+  // 冷啟動直接落內容首焦點；平時頂欄 ← / → 切換時置 false（焦點穩留頂欄）
   const pendingFocusContentRef = useRef<boolean>(true)
 
-  // ── 「推荐」Tab 自身状态（保留在宿主，切走再回来零闪烁秒出） ──────────────
+  // ── 「推薦」Tab 自身狀態（保留在宿主，切走再回來零閃爍秒出） ──────────────
   const [songlists, setSonglists] = useState<ListInfoItem[]>([])
   const playFocus = useTVFocusRef()
   const queueFocus = useTVFocusRef()
@@ -155,7 +155,7 @@ function TVHome({ componentId }: { componentId: string }) {
     let attempts = 0
     const tryFocus = () => {
       if (!mountedRef.current || isTVDialogActive() || isTVPactModalVisible()) return
-      // 冷启动时 TVRemoteFocusController 可能尚未跑完 320ms scope 激活，排队等待而不提前放弃
+      // 冷啟動時 TVRemoteFocusController 可能尚未跑完 320ms scope 啟用，排隊等待而不提前放棄
       if (!isActiveTVFocusScope(componentId)) {
         if (++attempts < 16 && pendingFocusContentRef.current) {
           focusRetryTimerRef.current = setTimeout(tryFocus, 65)
@@ -216,7 +216,7 @@ function TVHome({ componentId }: { componentId: string }) {
     setActiveTab(nextTab)
   }, [clearFocusRetryTimer, clearTabSwitchTimer, focusContentPrimary])
 
-  // 注册主壳 Tab 切换桥（供手机扫码远程搜歌、冷启动自动更新弹窗等跨模块无缝直达）
+  // 註冊主殼 Tab 切換橋（供手機掃碼遠端搜歌、冷啟動自動更新彈窗等跨模組無縫直達）
   useEffect(() => {
     return registerTVMainTabHost({
       componentId,
@@ -229,7 +229,7 @@ function TVHome({ componentId }: { componentId: string }) {
   useEffect(() => {
     mountedRef.current = true
     const refreshTimer = setTimeout(() => { queueFocusRefresh() }, 220)
-    // 冷启动兜底：刚好晚于 TVRemoteFocusController 的 320ms 初始化窗口，确保首焦点稳落内容区
+    // 冷啟動兜底：剛好晚於 TVRemoteFocusController 的 320ms 初始化視窗，確保首焦點穩落內容區
     const coldFocusTimer = setTimeout(() => {
       if (mountedRef.current && pendingFocusContentRef.current && pactAcceptedRef.current && !isTVPactModalVisible()) {
         focusContentPrimary()
@@ -244,7 +244,7 @@ function TVHome({ componentId }: { componentId: string }) {
     }
   }, [clearFocusRetryTimer, clearTabSwitchTimer, focusContentPrimary, queueFocusRefresh])
 
-  // 「推荐」Tab 激活时同步上报 Hero 首钮作为内容区入口焦点，并注册回顶滚动回调
+  // 「推薦」Tab 啟用時同步上報 Hero 首鈕作為內容區入口焦點，並註冊回頂滾動回撥
   const scrollToHero = useCallback((animated = true) => {
     scrollYRef.current = 0
     contentScrollRef.current?.scrollTo({ y: 0, animated })
@@ -291,7 +291,7 @@ function TVHome({ componentId }: { componentId: string }) {
     })
   }, [focusContentPrimary, queueFocusRefresh, switchActiveTab])
 
-  // 首次同意版权协议后（TVPactModal 卸载完成后的 commit），把焦点送进首屏内容首焦点
+  // 首次同意版權協議後（TVPactModal 解除安裝完成後的 commit），把焦點送進首屏內容首焦點
   useEffect(() => {
     if (!pactAccepted || !pendingFocusContentRef.current) return
     const timer = setTimeout(() => {
@@ -316,7 +316,7 @@ function TVHome({ componentId }: { componentId: string }) {
     }
   }, [focusContentPrimary, pactAccepted, startupTab, switchActiveTab])
 
-  // 顶栏横向聚焦 140ms 自动切页（焦点稳留顶栏不掉焦）
+  // 頂欄橫向聚焦 140ms 自動切頁（焦點穩留頂欄不掉焦）
   const handleTopTabFocus = useCallback((tabId: string) => {
     const target = tabId as TVStartupTab
     focusedTabIdRef.current = target
@@ -350,7 +350,7 @@ function TVHome({ componentId }: { componentId: string }) {
     switchActiveTab(action.targetTab, { focusContent: true })
   }, [focusContentPrimary, switchActiveTab])
 
-  // 防抖窗口早按 ↓ 守卫：焦点已移到目标 Tab 但未满 140ms 时按下 ↓，立刻切入并落焦新 Tab 首焦点
+  // 防抖視窗早按 ↓ 守衛：焦點已移到目標 Tab 但未滿 140ms 時按下 ↓，立刻切入並落焦新 Tab 首焦點
   useEffect(() => {
     if (!getCachedIsTV()) return
     return onTVRemoteEvent(({ eventType, eventKeyAction }) => {
@@ -366,7 +366,7 @@ function TVHome({ componentId }: { componentId: string }) {
     })
   }, [componentId, switchActiveTab])
 
-  // 大厂三段式返回键：内容区 → 滚顶并回顶栏；非主 Tab 顶栏 → 回主 Tab 顶栏；主 Tab 顶栏 → 退出确认框
+  // 大廠三段式返回鍵：內容區 → 滾頂並回頂欄；非主 Tab 頂欄 → 回主 Tab 頂欄；主 Tab 頂欄 → 退出確認框
   const handleShellBack = useCallback((): boolean => {
     if (isTVPactModalVisible()) return true
     const isTopBarFocused = Boolean(focusedTabIdRef.current) ||
@@ -399,12 +399,12 @@ function TVHome({ componentId }: { componentId: string }) {
     showTVDialog({
       title: '退出 ZL-Music',
       message: isPlayRef.current
-        ? '当前正在播放音乐，确定要退出应用吗？'
-        : '确定要退出 ZL-Music 吗？',
+        ? '當前正在播放音樂，確定要退出應用嗎？'
+        : '確定要退出 ZL-Music 嗎？',
       buttons: [
-        { label: '继续使用', tone: 'dark' },
+        { label: '繼續使用', tone: 'dark' },
         {
-          label: '退出应用',
+          label: '退出應用',
           tone: 'primary',
           autoFocus: true,
           onPress: () => { exitApp() },
@@ -433,8 +433,8 @@ function TVHome({ componentId }: { componentId: string }) {
     },
   }, componentId)
 
-  // 排行榜推荐源跟随排行榜页选择（09-22 老板需求）：
-  // 持久化键 tv_board_source（History 页写入），未选过时回退 sources[0]（酷我）
+  // 排行榜推薦源跟隨排行榜頁選擇（09-22 老闆需求）：
+  // 持久化鍵 tv_board_source（History 頁寫入），未選過時回退 sources[0]（酷我）
   const [boardSource, setBoardSource] = useState<LX.OnlineSource | null>(null)
   const readBoardSource = useCallback(() => {
     void getData<LX.OnlineSource>('tv_board_source').then(saved => {
@@ -475,7 +475,7 @@ function TVHome({ componentId }: { componentId: string }) {
     return () => { mounted = false }
   }, [songlistSource, sortId])
 
-  // 性能关键：ref 回调必须保持稳定引用，并且只在「节点真的换了」时才触发刷新。
+  // 效能關鍵：ref 回撥必須保持穩定引用，並且只在「節點真的換了」時才觸發重新整理。
   const cardRefCallbacks = useRef<Record<string, (node: FocusNode) => void>>({})
   const notifiedCardNodes = useRef<Record<string, FocusNode>>({})
 
@@ -525,14 +525,14 @@ function TVHome({ componentId }: { componentId: string }) {
     if (focused) scrollToSonglists()
   }, [scrollToSonglists])
 
-  // 进入二级页（播放页 / 详情页 / 歌手页 / 播放列表 / 改名页）前记住原焦点，退回主壳时原位无损恢复
+  // 進入二級頁（播放頁 / 詳情頁 / 歌手頁 / 播放列表 / 改名頁）前記住原焦點，退回主殼時原位無損恢復
   useNavigationComponentDidDisappear(componentId, useCallback(() => {
     clearTabSwitchTimer()
     const current = getActiveTVTargetRef() as FocusNode
     if (current) lastFocusedNodeBeforeLeaveRef.current = current
   }, [clearTabSwitchTimer]))
 
-  // 从二级页返回主壳时保留当前 Tab，并按优先级恢复焦点：待落内容首焦点 > 离屏前原位焦点 > 内容首焦点
+  // 從二級頁返回主殼時保留當前 Tab，並按優先順序恢復焦點：待落內容首焦點 > 離屏前原位焦點 > 內容首焦點
   useNavigationComponentDidAppear(componentId, useCallback(() => {
     if (activeTabRef.current === 'home') {
       readBoardSource()
@@ -606,7 +606,7 @@ function TVHome({ componentId }: { componentId: string }) {
           >
             <View onLayout={event => { sectionOffsetRef.current.hero = event.nativeEvent.layout.y }}>
               <TVHeroShelf kicker={tvText.todayRecommend} title={heroTitle} subtitle={heroSubtitle} image={musicInfo.pic}>
-                <TVButton ref={playFocus.ref as any} label={musicInfo.id ? '查看详情' : tvText.viewSonglists} tone="dark" onFocus={() => { scrollToHero() }} onTVFocusChange={handleHeroFocusChange} onPress={() => {
+                <TVButton ref={playFocus.ref as any} label={musicInfo.id ? '檢視詳情' : tvText.viewSonglists} tone="dark" onFocus={() => { scrollToHero() }} onTVFocusChange={handleHeroFocusChange} onPress={() => {
                   if (musicInfo.id) { pushTVPlayerScreen(componentId); return }
                   switchActiveTab('mylist', { focusContent: true })
                 }} nextFocusUp={getActiveTabHandle() ?? playHandle} nextFocusLeft={playHandle} nextFocusRight={queueHandle ?? searchHandle ?? playHandle} nextFocusDown={hasSonglists ? heroNextDownHandle : playHandle} />
@@ -686,7 +686,7 @@ function TVHome({ componentId }: { componentId: string }) {
           />
         ) : null}
 
-        {/* 版本构建标记（仅在推荐主页展示，避免遮挡其他页右下角控件） */}
+        {/* 版本構建標記（僅在推薦主頁展示，避免遮擋其他頁右下角控制元件） */}
         {activeTab === 'home' ? (
           <View style={styles.buildMark} pointerEvents="none">
             <TVText variant="caption" color={palette.dimText}>{`v${BUILD_VERSION} · ${BUILD_CODE}`}</TVText>
