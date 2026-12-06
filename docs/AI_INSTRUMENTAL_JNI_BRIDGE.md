@@ -12,8 +12,10 @@
 
 ## 官方 C API 已核對的型別與呼叫
 
-來源：
-`https://github.com/k2-fsa/sherpa-onnx/blob/master/sherpa-onnx/c-api/c-api.h`
+來源（已固定至 v2.0.3 tag，非浮動 master）：
+`https://github.com/k2-fsa/sherpa-onnx/blob/v2.0.3/sherpa-onnx/c-api/c-api.h`
+
+官方 v2.0.3 header 已再次逐字核對。除了建立／執行／釋放函式外，另有 `SherpaOnnxOfflineSourceSeparationGetOutputSampleRate(engine)` 與 `SherpaOnnxOfflineSourceSeparationGetNumberOfStems(engine)`，可在推論前讀取引擎預期輸出取樣率及 stem 數量。
 
 ### 建立 UVR 引擎
 
@@ -55,7 +57,7 @@
 完成引擎使用後呼叫：
 `SherpaOnnxDestroyOfflineSourceSeparation(engine)`
 
-**重要：** 不可假設 UVR 輸出 stem 順序、stem 數量與取樣率。執行時先讀取 `num_stems`、每個 stem 的 channel 數與 `sample_rate`，並依官方範例確認哪個 stem 是 vocals、哪個是 accompaniment；確認前不可將任意 stem 命名為伴奏。
+**重要：** v2.0.3 header 明確提供 `GetNumberOfStems()` 與 `GetOutputSampleRate()`，因此建立引擎後先記錄這兩個值，再比對 Process 輸出的 `num_stems`、`sample_rate`，並逐一檢查每個 stem 的 channel 數與 samples 長度。不可僅因模型名稱含 Voc 就推定輸出順序；必須使用 v2.0.3 官方範例或實際測試音檔聽辨／比對 stem，確認 vocals 與 accompaniment 的索引後才可寫出正式檔名。
 
 ## JNI 邊界設計
 
@@ -91,8 +93,8 @@ Kotlin 層負責：
 
 ## 目前尚待驗證
 
-1. v2.0.3 Android archive 內實際 native library 檔名、符號匯出與依賴關係。
-2. AAR / archive 是否包含 source-separation C API 所需的完整 native symbol。
-3. UVR 在 v2.0.3 的實際輸出 stem 數量與 stem 對應順序。
+1. 已確認 Android archive 的 arm64 ELF 與四個核心 Source Separation C API 符號均通過 CI 檢測；仍需在實際 APK linker/load 階段確認相依 `.so` 與打包路徑。
+2. UVR 模型檔完整性檢測 workflow 已成功；Run #1，Commit `40eb0d187327e0d92431a4640f24a8a4000ac8dc`，Artifact `15997988714`。Workflow 下載模型並以預期 SHA-256 驗證，步驟成功；尚未執行模型推論。
+3. v2.0.3 header 提供 stem count 與 output sample rate 查詢，但模型的實際 stem 數量、索引語意仍待執行與聽辨驗證。
 4. Android WAV decoder 與輸入取樣率／聲道格式轉換。
 5. 目標裝置的推論時間與記憶體占用。
