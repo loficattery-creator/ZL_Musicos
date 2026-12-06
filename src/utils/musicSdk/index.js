@@ -79,6 +79,13 @@ const sources = {
   // bd,
   xm,
 }
+
+// 將轉換包裝實際套用到已註冊的音樂來源，讓搜尋、排行榜、歌單與評論資料生效。
+for (const source of sources.sources) {
+  const provider = sources[source.id]
+  if (provider) wrapSourceTextMethods(provider)
+}
+
 export default {
   ...sources,
   supportQuality,
