@@ -899,7 +899,7 @@ function TVSettings({
                   }}
                   onLongPress={tvLanSession.running ? handleStopLanSession : undefined}
                   nextFocusUp={qualityRowHandle}
-                  nextFocusDown={updateRowHandle}
+                  nextFocusDown={lanRowHandle}
                   nextFocusLeft={lanRowHandle}
                   nextFocusRight={lanRowHandle}
                 >
@@ -952,77 +952,6 @@ function TVSettings({
                 </Focusable>
               </View>
 
-              <View onLayout={event => { rowBoxRef.current.update = { y: event.nativeEvent.layout.y, height: event.nativeEvent.layout.height } }}>
-                <Focusable
-                  ref={updateRowFocus.ref as any}
-                  style={[
-                    styles.row,
-                    { backgroundColor: palette.cardBg, borderColor: palette.border },
-                    updateHighlight ? { backgroundColor: palette.accentBg, borderColor: palette.accentBorder } : null,
-                  ]}
-                  focusStyle={{ backgroundColor: palette.focusSurfaceBg, borderColor: palette.focusSurfaceBorder }}
-                  hasTVPreferredFocus={!embedded && openedForUpdate}
-                  onTVFocusChange={focused => { if (focused) revealSettingRow('update') }}
-                  onPress={() => { void handleUpdatePress() }}
-                  onLongPress={handleOpenProjectQr}
-                  nextFocusUp={lanRowHandle}
-                  nextFocusDown={updateRowHandle}
-                  nextFocusLeft={updateRowHandle}
-                  nextFocusRight={updateRowHandle}
-                >
-                  {focused => (
-                    <>
-                      <View style={styles.rowBody}>
-                        <TVText variant="cardTitle" color={focused ? palette.focusSurfaceText : palette.text} numberOfLines={1}>
-                          {`${tvText.appUpdate}${dot}${tvText.currentVersion} v${TV_CURRENT_VERSION}`}
-                        </TVText>
-                        <TVText variant="caption" color={focused ? palette.focusSurfaceSubtext : (updateInfo ? palette.accentText : palette.subtext)} style={styles.rowDesc} numberOfLines={2}>
-                          {updateMetaLine}
-                        </TVText>
-                        {updateStatusLine ? (
-                          <TVText
-                            variant="caption"
-                            color={focused
-                              ? (updateStatus === 'error' ? '#B91C1C' : palette.focusSurfaceAccent)
-                              : (updateStatus === 'error' ? palette.warnText : palette.accentText)}
-                            style={styles.rowExtra}
-                            numberOfLines={1}
-                          >
-                            {updateStatusLine}
-                          </TVText>
-                        ) : null}
-                      </View>
-                      <View
-                        style={[
-                          styles.actionPill,
-                          focused
-                            ? (updateHighlight
-                                ? { backgroundColor: palette.focusSurfaceAccent, borderColor: palette.focusSurfaceAccent }
-                                : { backgroundColor: palette.focusSurfacePillBg, borderColor: palette.focusSurfacePillBorder })
-                            : (updateHighlight
-                                ? { backgroundColor: palette.accentBg, borderColor: palette.accentBorder }
-                                : { backgroundColor: palette.pillBg, borderColor: palette.border }),
-                        ]}
-                      >
-                        <Text
-                          style={[
-                            styles.actionPillText,
-                            {
-                              color: focused
-                                ? (updateHighlight ? '#FFFFFF' : palette.focusSurfacePillText)
-                                : (updateHighlight ? palette.accentText : palette.text),
-                            },
-                            focused ? styles.actionPillTextBold : null,
-                          ]}
-                          numberOfLines={1}
-                        >
-                          {updateButtonLabel}
-                        </Text>
-                      </View>
-                    </>
-                  )}
-                </Focusable>
-              </View>
             </View>
           </TVGlassPanel>
         </View>
