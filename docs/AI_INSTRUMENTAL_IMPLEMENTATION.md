@@ -94,3 +94,20 @@
 - 官方 Android AAR 文件指出需從對應版本的 Android 發行套件取得 JNI libraries，再建置 `sherpa_onnx-release.aar`；目前不能假設可直接由 Maven Central 加入單一 dependency。
 - 官方測試 WAV 與模型皆來自 sherpa-onnx 的 source-separation-models release。Android 整合前需先固定 sherpa-onnx release 版本、下載 AAR/JNI、核對模型 checksum，並以實際 APK 建置驗證。
 - 以上是 API 與整合路徑核對，不代表本專案已完成 Native Module 或裝置端推論。
+
+
+## 專案 Android 整合檢查（2026-12-07）
+
+已直接檢查本分支 Android Gradle 與 Application 設定：
+
+- namespace / applicationId：`cn.toside.music.mobile`。
+- Kotlin：`1.9.24`；NDK：`26.1.10909125`；compileSdk：36；minSdk：21。
+- APK ABI split 已包含 `armeabi-v7a`、`arm64-v8a`、`x86`、`x86_64`，並產生 universal APK。
+- React Native 使用舊架構相容的手動 `ReactPackage` 註冊方式；原生模組應依此模式建立 `InstrumentalSeparationPackage`，並在 `MainApplication.java` 明確註冊。
+- 不應只增加 Gradle dependency 就宣稱完成：必須確認 AAR 內 Java/Kotlin API 是否包含 UVR source-separation 類別、各 ABI 的 JNI .so 是否齊全，且與 sherpa-onnx / ONNX Runtime 版本一致。
+- 官方 Android Java API 文件有 Android demo 與依賴設定，但目前本專案尚未加入 sherpa-onnx AAR/JNI；應先建立獨立 Android smoke-test，再回填到本專案，避免污染既有播放功能。
+- sherpa-onnx 官方 UVR C API 範例明確輸出 vocals 與 non-vocals 兩個 stems；整合測試需檢查輸出 WAV 可解碼、長度與輸入一致，且 non-vocals 確實可播放。
+
+## 下一個可驗收里程碑
+
+**Android arm64 smoke-test**：使用官方測試 WAV 與固定版本 sherpa-onnx runtime / UVR 模型，在 Android arm64 裝置或模擬環境成功輸出兩個 WAV；保存 logcat、處理時間、峰值記憶體及輸出檔資訊。通過前不修改播放器控制列、不開啟正式伴奏切換。
