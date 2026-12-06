@@ -42,4 +42,5 @@ function tranditionalize(source) {
 // }
 export {
   tranditionalize,
+  simplify,
 }
