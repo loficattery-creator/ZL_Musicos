@@ -1016,7 +1016,8 @@ function TVSearch({
     }
     setError('')
     try {
-      const searchKeyword = simplify(keyword)\n      const list = await search(searchKeyword, targetPage, activeSource)
+      const searchKeyword = simplify(keyword)
+      const list = await search(searchKeyword, targetPage, activeSource)
       if (!mountedRef.current || seq !== searchSeqRef.current) return // 过期响应：已有更新的搜索在途/已完成，丢弃
       const nextList = [...list]
       const firstNewKey = targetPage > 1 && nextList.length > prevCount ? getResultKey(nextList[prevCount]) : null
