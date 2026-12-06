@@ -205,15 +205,6 @@ export const shouldAutoPauseOnBackground = (isTV: boolean, backgroundPlayEnabled
 /** 首次安装或升级到含版权协议的版本后，未确认前必须展示 TV 版权与许可协议弹窗 */
 export const shouldShowTVPactModal = (pactAccepted: boolean): boolean => !pactAccepted
 
-/** 冷启动自动检查更新门控：需已同意协议、偏好开关开启、且本次启动尚未检查过 */
-export const shouldRunStartupAutoUpdate = (params: {
-  pactAccepted: boolean
-  autoCheckUpdate: boolean
-  alreadyCheckedThisSession: boolean
-}): boolean => {
-  return params.pactAccepted && params.autoCheckUpdate && !params.alreadyCheckedThisSession
-}
-
 /** 规范化默认启动页配置，非法或旧值一律安全回退到 'home'（推荐） */
 export const resolveTVStartupTab = (raw?: string | null): TVStartupTab => {
   const matched = TV_STARTUP_TAB_OPTIONS.find(opt => opt.id === raw)
