@@ -6,7 +6,43 @@ import mg from './mg'
 // import bd from './bd'
 import xm from './xm'
 import { supportQuality } from './api-source'
+import { tranditionalize } from '../simplify-chinese-main'
 
+
+// 將音樂來源回傳的顯示文字統一轉為台灣繁體；刻意略過歌詞與識別欄位。
+const normalizeMusicText = (value, key = '') => {
+  if (typeof value === 'string') {
+    if (/^(lrc|lyric|lyrics|trc|mrc|url|img|pic|hash|id|mid|songmid|albumid|copyrightid|typeurl)$/i.test(key)) return value
+    return tranditionalize(value)
+  }
+  if (Array.isArray(value)) return value.map(item => normalizeMusicText(item, key))
+  if (value && typeof value === 'object') {
+    const result = { ...value }
+    for (const childKey of Object.keys(result)) {
+      if (/^(lrc|lyric|lyrics|trc|mrc)$/i.test(childKey)) continue
+      result[childKey] = normalizeMusicText(result[childKey], childKey)
+    }
+    return result
+  }
+  return value
+}
+
+const wrapSourceTextMethods = source => {
+  for (const groupName of ['musicSearch', 'leaderboard', 'songList', 'hotSearch', 'comment']) {
+    const group = source[groupName]
+    if (!group) continue
+    for (const methodName of ['search', 'getList', 'getBoards', 'getHotTags', 'getTags', 'getDetail', 'getComments']) {
+      const original = group[methodName]
+      if (typeof original !== 'function' || original.__traditionalWrapped) continue
+      const wrapped = function(...args) {
+        return Promise.resolve(original.apply(this, args)).then(result => normalizeMusicText(result))
+      }
+      wrapped.__traditionalWrapped = true
+      group[methodName] = wrapped
+    }
+  }
+  return source
+}
 
 const sources = {
   sources: [
