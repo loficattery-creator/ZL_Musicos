@@ -111,3 +111,57 @@
 ## 下一個可驗收里程碑
 
 **Android arm64 smoke-test**：使用官方測試 WAV 與固定版本 sherpa-onnx runtime / UVR 模型，在 Android arm64 裝置或模擬環境成功輸出兩個 WAV；保存 logcat、處理時間、峰值記憶體及輸出檔資訊。通過前不修改播放器控制列、不開啟正式伴奏切換。
+
+
+## 2026-12-07 Android runtime 發行套件核對（第二輪）
+
+### 已核對的固定版本
+
+GitHub 官方 Release API 顯示目前核對版本為 **sherpa-onnx v2.0.3**（release published 2026-11-22；資產於 2026-12-06 更新）：
+
+| 資產 | 官方大小 | GitHub 公布 SHA-256 |
+|---|---:|---|
+| `sherpa-onnx-2.0.3.aar` | 52,411,426 bytes | `4c766e2e74c9d33d595338c21fe3b305c73ba45d47e96a235675c33142a2ec50` |
+| `sherpa-onnx-v2.0.3-android.tar.bz2` | 47,988,767 bytes | `2a30b222abae6d5cf544df4a1c27944279449c25dbb9c755097189cb45db1df0` |
+
+官方下載：
+- AAR：https://github.com/k2-fsa/sherpa-onnx/releases/download/v2.0.3/sherpa-onnx-2.0.3.aar
+- Android JNI archive：https://github.com/k2-fsa/sherpa-onnx/releases/download/v2.0.3/sherpa-onnx-v2.0.3-android.tar.bz2
+- v2.0.3 checksum 清單：https://github.com/k2-fsa/sherpa-onnx/releases/download/v2.0.3/checksum.txt
+
+### 關鍵發現：AAR 有 Android API，但目前 Java/Kotlin wrapper 沒有 Source Separation 類別
+
+已檢查官方 `android/SherpaOnnxAar/sherpa_onnx/src/main/java/com/k2fsa/sherpa/onnx` 目錄，未找到 SourceSeparation / OfflineSourceSeparation / UVR 對應的 Java/Kotlin wrapper 類別。官方 C API 文件雖然有 UVR source separation，但不能直接假設一般 Java API 可呼叫該功能。
+
+因此整合方式修正為：
+1. 使用 v2.0.3 Android runtime 的 JNI / native libraries。
+2. 由本專案自行撰寫精簡 JNI bridge，直接呼叫官方 C API 的 Offline Source Separation functions；不虛構不存在的 Java/Kotlin wrapper。
+3. Native bridge 必須確認 AAR / JNI archive 的實際符號、相依庫與 ABI；必要時以官方 Android archive 內的 native libraries 建置 bridge。
+4. bridge 完成後先做獨立 arm64 smoke-test，再整合 React Native Native Module。
+
+### UVR 模型資產已取得官方 Release metadata
+
+官方 `source-separation-models` release 中：
+- 模型：`UVR-MDX-NET-Voc_FT.onnx`
+- 大小：66,762,795 bytes
+- GitHub Release asset SHA-256：`e411182ce2c53541fefdcc99a8f46f2fe03978eb22038b9497c1d9d95a00fad4`
+- 官方測試音檔：`audio_example.wav`，1,926,188 bytes。
+
+模型下載：https://github.com/k2-fsa/sherpa-onnx/releases/download/source-separation-models/UVR-MDX-NET-Voc_FT.onnx
+測試 WAV：https://github.com/k2-fsa/sherpa-onnx/releases/download/source-separation-models/audio_example.wav
+模型 checksum 清單：https://github.com/k2-fsa/sherpa-onnx/releases/download/source-separation-models/checksum.txt
+
+上述 SHA-256 是 GitHub Release API 對資產公布的 digest metadata；整合時仍需下載實際資產並在 CI / 本機以 sha256sum 再驗一次。不得只憑 metadata 就宣稱下載檔已完成本機校驗。
+
+### 下一個實作里程碑
+
+建立隔離的 Android arm64 JNI smoke-test：
+- 固定 sherpa-onnx v2.0.3。
+- 導入官方 arm64 JNI libraries。
+- 寫 JNI bridge 呼叫 UVR C API。
+- 下載並校驗 UVR 模型及官方 WAV。
+- 成功輸出 vocals.wav 與 accompaniment.wav。
+- 驗證兩個輸出均可解碼、長度合理、非人聲軌可播放。
+- 記錄裝置型號、Android 版本、處理時間、峰值記憶體與 logcat。
+
+在上述 smoke-test 成功前，不把 runtime 加進正式播放器依賴、不增加假功能按鈕，也不宣稱 AI 伴奏已完成。
