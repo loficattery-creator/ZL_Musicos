@@ -29,13 +29,13 @@ export function compareVer(currentVer: string, targetVer: string): -1 | 0 | 1 {
 export const toNewMusicInfo = (oldMusicInfo: any): LX.Music.MusicInfo => {
   const meta: Record<string, any> = {
     songId: oldMusicInfo.songmid, // 歌曲ID，local为文件路径
-    albumName: typeof oldMusicInfo.albumName === 'string' ? tranditionalize(oldMusicInfo.albumName) : oldMusicInfo.albumName, // 歌曲专辑名称
+    albumName: typeof oldMusicInfo.albumName === 'string' ? tranditionalize(oldMusicInfo.albumName as string) : oldMusicInfo.albumName, // 歌曲专辑名称
     picUrl: oldMusicInfo.img, // 歌曲图片链接
   }
   const newInfo = {
     id: `${oldMusicInfo.source as string}_${oldMusicInfo.songmid as string}`,
-    name: typeof oldMusicInfo.name === 'string' ? tranditionalize(oldMusicInfo.name) : oldMusicInfo.name,
-    singer: typeof oldMusicInfo.singer === 'string' ? tranditionalize(oldMusicInfo.singer) : oldMusicInfo.singer,
+    name: typeof oldMusicInfo.name === 'string' ? tranditionalize(oldMusicInfo.name as string) : oldMusicInfo.name,
+    singer: typeof oldMusicInfo.singer === 'string' ? tranditionalize(oldMusicInfo.singer as string) : oldMusicInfo.singer,
     source: oldMusicInfo.source,
     interval: oldMusicInfo.interval,
     meta: meta as LX.Music.MusicInfoOnline['meta'],
