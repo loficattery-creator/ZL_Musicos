@@ -2,7 +2,7 @@ name: Build Android APK
 
 on:
   push:
-    branches: [master, dev]
+    branches: [master, dev, feature/remove-app-update-traditional-chinese]
   workflow_dispatch:
 
 permissions:
