@@ -56,7 +56,7 @@ export const createTVTabs = (
 export const normalizeMusicInfo = (musicInfo?: LX.Player.PlayMusic | LX.Player.MusicInfo | LX.Music.MusicInfo | null) => {
   if (!musicInfo) return emptyMusicInfo
   const info = ('progress' in musicInfo ? musicInfo.metadata.musicInfo : musicInfo) as TVMusicLike
-  return {
+  const normalizedInfo: TVMusicLike = {
     ...info,
     name: typeof info.name === 'string' ? langS2T(info.name) : info.name,
     singer: typeof info.singer === 'string' ? langS2T(info.singer) : info.singer,
@@ -67,7 +67,8 @@ export const normalizeMusicInfo = (musicInfo?: LX.Player.PlayMusic | LX.Player.M
           albumName: typeof info.meta.albumName === 'string' ? langS2T(info.meta.albumName) : info.meta.albumName,
         }
       : info.meta,
-  } as TVMusicLike
+  }
+  return normalizedInfo
 }
 
 export const getAlbumName = (musicInfo?: TVMusicLike | null) => musicInfo?.meta?.albumName ?? musicInfo?.album ?? ''
