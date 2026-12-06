@@ -141,7 +141,6 @@ function TVPreferences({
   const showTouchBackButton = useSettingValue('tv.showTouchBackButton')
   const searchSystemIme = useSettingValue('tv.searchSystemIme')
   const rememberLastSource = useSettingValue('tv.rememberLastSource')
-  const autoCheckUpdate = useSettingValue('tv.autoCheckUpdate')
   const startupTab = resolveTVStartupTab(useSettingValue('tv.startupTab'))
   const fullscreenLyricSize = resolveTVFullscreenLyricSize(useSettingValue('tv.fullscreenLyricSize'))
 
@@ -151,8 +150,7 @@ function TVPreferences({
     'tv.showTouchBackButton': showTouchBackButton,
     'tv.searchSystemIme': searchSystemIme,
     'tv.rememberLastSource': rememberLastSource,
-    'tv.autoCheckUpdate': autoCheckUpdate,
-  }), [showPlayerSource, backgroundPlay, showTouchBackButton, searchSystemIme, rememberLastSource, autoCheckUpdate])
+  }), [showPlayerSource, backgroundPlay, showTouchBackButton, searchSystemIme, rememberLastSource])
 
   const flatKeys = useMemo(
     () => TV_PREFERENCE_GROUPS.flatMap(group => group.items.map(item => item.key)),
