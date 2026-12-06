@@ -34,7 +34,7 @@ import {
 import { createTVTabs, getSourceName } from './utils'
 import { dot, tvText } from './labels'
 import { getData } from '@/plugins/storage'
-import { isTVDialogVisible, showTVDialog } from '@/components/TV/TVDialog'
+import { showTVDialog } from '@/components/TV/TVDialog'
 import TVPactModal, { isTVPactModalVisible } from '@/components/TV/TVPactModal'
 import {
   focusTVTargetByRef,
@@ -52,7 +52,6 @@ import TVSettings, { isTVSettingsScreenActive } from './Settings'
 import {
   resolveStartupTabAction,
   resolveTVStartupTab,
-  shouldRunStartupAutoUpdate,
   shouldShowTVPactModal,
   type TVStartupTab,
 } from './tvPreferences'
@@ -64,7 +63,6 @@ import {
 } from './tvTabShellLogic'
 import {
   registerTVMainTabHost,
-  requestTVMainTab,
   type TVMainTabRequestOptions,
   type TVTabFocusNode,
 } from './tvTabShell'
@@ -77,8 +75,6 @@ type FocusRefMap = Record<string, FocusNode>
 // 226 之後連出 9 個構建標記紋絲不動，使用者拿著舊包當新包測）
 const BUILD_VERSION = (pkg as { version?: string }).version ?? ''
 const BUILD_CODE = String((pkg as { versionCode?: number }).versionCode ?? '')
-const STARTUP_UPDATE_DELAY_MS = 10_000
-let startupUpdateCheckedThisSession = false
 let startupTabConsumedThisSession = false
 
 function TVHome({ componentId }: { componentId: string }) {
