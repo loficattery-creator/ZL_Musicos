@@ -5,7 +5,7 @@ import TVTopTabs from '@/components/TV/TVTopTabs'
 import TVText from '@/components/TV/TVText'
 import TVGlassPanel from '@/components/TV/TVGlassPanel'
 import TVSourceManagerModal, { type TVSourceManagerItem } from '@/components/TV/TVSourceManagerModal'
-import { showTVDialog, isTVDialogVisible, type TVDialogButtonConfig } from '@/components/TV/TVDialog'
+import { showTVDialog, type TVDialogButtonConfig } from '@/components/TV/TVDialog'
 import Focusable from '@/components/TV/Focusable'
 import { tvColors, tvFont, tvSize } from '@/theme/tv'
 import { useTVTheme } from '@/theme/tvTheme'
@@ -22,17 +22,15 @@ import { startTvLanSession, stopTvLanSession, subscribeTvLanSession } from '@/co
 import { TV_PRESET_USER_API_CANDIDATES } from '@/config/tvPresetUserApi'
 import { useTVFocusRef } from '@/components/TV/useTVFocusRef'
 import { useTVFocusRefresh } from '@/components/TV/useTVFocusRefresh'
-import { focusTVTargetByRef, getActiveTVFocusScope, isActiveTVFocusScope, setTVDialogActive } from '@/components/TV/tvFocusManager'
+import { getActiveTVFocusScope, isActiveTVFocusScope } from '@/components/TV/tvFocusManager'
 import { registerTVBack } from '@/components/TV/tvBackManager'
 import { pushTVPlayerScreen } from '@/navigation/navigation'
-import { useNavigationComponentDidAppear, useNavigationComponentDidDisappear } from '@/navigation/hooks'
+import { useNavigationComponentDidDisappear } from '@/navigation/hooks'
 import { useTVNavigationBack } from '@/utils/hooks/useTVNavigationBack'
 import { useTVRemoteActions } from '@/utils/hooks/useTVRemoteActions'
 import { dot, tvText } from './labels'
 import { createTVTabs, getSourceName } from './utils'
 import type { TVTabPanelProps } from './tvTabShell'
-import { TV_CURRENT_VERSION, checkTVUpdate, consumePendingTVUpdateAction, downloadTVUpdate, getDownloadedTVUpdatePath, hasPendingTVUpdateAction, installTVUpdate, type PendingTVUpdateAction, type TVUpdateInfo } from './update'
-import { GITHUB_PROJECT_URL, buildTVUpdateDialogMessage, resolveTVUpdateQrUrl } from './updateUrlChain'
 
 interface SourceItem {
   id: string
@@ -42,7 +40,6 @@ interface SourceItem {
 }
 
 type FocusNode = ComponentRef<typeof Focusable> | null
-type TVUpdateStatus = 'idle' | 'checking' | 'latest' | 'available' | 'downloading' | 'downloaded' | 'installing' | 'error'
 // 原生局域网服务（LanImportServer）是【单例】，生命周期比本页长：
 // 一旦起来就会一直跑到 stopServer() 为止。因此同一时刻只能有一个 Settings 实例「拥有」这个会话，
 // 否则从设置页再 push 一个设置页时，同一次手机提交会被两个实例各处理一遍（歌单被导入两遍）。
@@ -52,19 +49,6 @@ const settingsScopeIds = new Set<string>()
 export const isTVSettingsScreenActive = () => {
   const active = getActiveTVFocusScope()
   return !!active && settingsScopeIds.has(active)
-}
-
-const formatUpdateSize = (size: number) => {
-  if (!size || size <= 0) return tvText.unknownSize
-  if (size > 1024 * 1024) return `${Math.round(size / 1024 / 1024 * 10) / 10} MB`
-  if (size > 1024) return `${Math.round(size / 1024 * 10) / 10} KB`
-  return `${size} B`
-}
-const getUpdateErrorText = (err: unknown) => {
-  const message = err instanceof Error ? err.message : ''
-  if (message === 'NO_APK_ASSET') return tvText.updateNoPackage
-  if (message.startsWith('DOWNLOAD_')) return '更新包下载失败，请稍后重试'
-  return tvText.updateFailed
 }
 
 // 音乐音质四档（v1.9.23）：写 player.playQuality，核心链路按歌逐首自动降档（getPlayQuality）
@@ -102,20 +86,11 @@ function TVSettings({
   const musicInfo = usePlayerMusicInfo()
   const userApiList = useUserApiList()
   const apiStatus = useStatus()
-  const [openedForUpdate] = useState(() => hasPendingTVUpdateAction())
   const [importMessage, setImportMessage] = useState('')
-  const [updateStatus, setUpdateStatus] = useState<TVUpdateStatus>('idle')
-  const [updateInfo, setUpdateInfo] = useState<TVUpdateInfo | null>(null)
-  const [updateProgress, setUpdateProgress] = useState({ total: 0, current: 0 })
-  const [updateMessage, setUpdateMessage] = useState('')
-  const updateStatusRef = useRef<TVUpdateStatus>('idle')
-  updateStatusRef.current = updateStatus
   const mountedRef = useRef(true)
-  const focusUpdateTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
   const sourceRowFocus = useTVFocusRef()
   const qualityRowFocus = useTVFocusRef()
   const lanRowFocus = useTVFocusRef()
-  const updateRowFocus = useTVFocusRef()
   const [sourceModalVisible, setSourceModalVisible] = useState(false)
   const [qrImage, setQrImage] = useState('')
   // 二维码对应的完整网址（含一次性 token）：显示在二维码下方——
@@ -143,7 +118,7 @@ function TVSettings({
     mountedRef.current = true
     settingsScopeIds.add(componentId)
     const reportPrimary = () => {
-      const target = (openedForUpdate ? updateRowFocus.ref.current : sourceRowFocus.ref.current) as FocusNode
+      const target = sourceRowFocus.ref.current as FocusNode
       if (target) primaryFocusCbRef.current?.(target)
     }
     requestAnimationFrame(reportPrimary)
@@ -157,9 +132,8 @@ function TVSettings({
       settingsScopeIds.delete(componentId)
       primaryFocusCbRef.current?.(null)
       clearTimeout(refreshTimer)
-      if (focusUpdateTimerRef.current) clearTimeout(focusUpdateTimerRef.current)
     }
-  }, [componentId, openedForUpdate, settingsFocusRefresh, sourceRowFocus.ref, updateRowFocus.ref])
+  }, [componentId, settingsFocusRefresh, sourceRowFocus.ref])
 
   useEffect(() => {
     if (!onRegisterScrollTop) return
@@ -212,32 +186,9 @@ function TVSettings({
     ...baseSources,
   ], [apiSource, apiStatus.message, apiStatus.status, baseSources, userApiList])
 
-  const updateProgressText = useMemo(() => {
-    if (updateStatus !== 'downloading' && updateStatus !== 'downloaded') return ''
-    if (!updateProgress.total) return formatUpdateSize(updateProgress.current)
-    const percent = Math.min(100, Math.round(updateProgress.current / updateProgress.total * 100))
-    return `${percent}%${dot}${formatUpdateSize(updateProgress.current)} / ${formatUpdateSize(updateProgress.total)}`
-  }, [updateProgress, updateStatus])
-  const updateButtonLabel = useMemo(() => {
-    switch (updateStatus) {
-      case 'checking':
-        return tvText.checkingUpdate
-      case 'available':
-        return tvText.downloadUpdate
-      case 'downloading':
-        return updateProgressText ? `${tvText.downloadingUpdate}${dot}${updateProgressText}` : tvText.downloadingUpdate
-      case 'downloaded':
-        return tvText.installUpdate
-      case 'installing':
-        return tvText.installingUpdate
-      default:
-        return tvText.checkUpdate
-    }
-  }, [updateProgressText, updateStatus])
-
   // 视口感知最小滚动：1080p 下 4 行一屏全装下（纯 no-op）；小屏或文案展开时
   // 保证「整张卡片（标题 + 说明 + 右侧胶囊）」一起完整入屏，彻底杜绝文字被顶走裁切
-  const revealSettingRow = useCallback((rowKey: 'source' | 'quality' | 'lan' | 'update') => {
+  const revealSettingRow = useCallback((rowKey: 'source' | 'quality' | 'lan') => {
     const scroller = scrollRef.current
     if (!scroller) return
     if (rowKey === 'source') {
@@ -257,193 +208,6 @@ function TVSettings({
       scroller.scrollTo({ y: Math.max(0, top - margin), animated: true })
     }
   }, [])
-
-  const focusUpdateButton = useCallback(() => {
-    const scrollAndFocus = () => {
-      if (!mountedRef.current) return
-      revealSettingRow('update')
-      if (isActiveTVFocusScope(componentId)) {
-        void focusTVTargetByRef(updateRowFocus.ref.current as FocusNode)
-      }
-    }
-    requestAnimationFrame(scrollAndFocus)
-    if (focusUpdateTimerRef.current) clearTimeout(focusUpdateTimerRef.current)
-    focusUpdateTimerRef.current = setTimeout(() => {
-      focusUpdateTimerRef.current = null
-      scrollAndFocus()
-    }, 280)
-  }, [componentId, revealSettingRow, updateRowFocus.ref])
-
-  useNavigationComponentDidAppear(componentId, useCallback(() => {
-    if (openedForUpdate) focusUpdateButton()
-  }, [focusUpdateButton, openedForUpdate]))
-
-  const handleCheckUpdate = async() => {
-    updateStatusRef.current = 'checking'
-    setUpdateStatus('checking')
-    setUpdateMessage('')
-    setUpdateProgress({ total: 0, current: 0 })
-    try {
-      const result = await checkTVUpdate()
-      // 若检查在途期间外部触发了自动下载，不覆盖正在进行的下载态
-      if (!mountedRef.current || updateStatusRef.current !== 'checking') return
-      if (result.hasUpdate && result.info) {
-        const latestInfo = result.info
-        setUpdateInfo(latestInfo)
-        updateStatusRef.current = 'available'
-        setUpdateStatus('available')
-        setUpdateMessage(tvText.updateAvailable)
-        if (isActiveTVFocusScope(componentId) && !isTVDialogVisible()) {
-          showTVDialog({
-            title: `发现新版本 v${latestInfo.version}`,
-            message: buildTVUpdateDialogMessage({
-              currentVersion: latestInfo.currentVersion,
-              version: latestInfo.version,
-              sizeBytes: latestInfo.asset.size,
-              body: latestInfo.body,
-              fromSettings: true,
-            }),
-            qrCode: {
-              url: resolveTVUpdateQrUrl(latestInfo.releaseUrl),
-              title: '扫码查看详细更新',
-              caption: 'GitHub Releases · 项目主页',
-            },
-            buttons: [
-              {
-                label: '忽略',
-                tone: 'dark',
-                onPress: () => {
-                  updateSetting({ 'tv.ignoredUpdateVersion': latestInfo.version })
-                },
-              },
-              {
-                label: '去更新',
-                tone: 'primary',
-                autoFocus: true,
-                onPress: () => {
-                  updateSetting({ 'tv.ignoredUpdateVersion': '' })
-                  focusUpdateButton()
-                  void handleDownloadUpdate(latestInfo)
-                },
-              },
-            ],
-          })
-        }
-      } else {
-        setUpdateInfo(null)
-        updateStatusRef.current = 'latest'
-        setUpdateStatus('latest')
-        setUpdateMessage(tvText.updateLatest)
-      }
-    } catch (err: unknown) {
-      if (!mountedRef.current || updateStatusRef.current !== 'checking') return
-      updateStatusRef.current = 'error'
-      setUpdateStatus('error')
-      setUpdateMessage(getUpdateErrorText(err))
-    }
-  }
-
-  const handleDownloadUpdate = async(infoOverride?: TVUpdateInfo) => {
-    const targetInfo = infoOverride ?? updateInfo
-    if (!targetInfo) {
-      await handleCheckUpdate()
-      return
-    }
-    if (updateStatusRef.current === 'downloading' || updateStatusRef.current === 'installing') return
-    updateSetting({ 'tv.ignoredUpdateVersion': '' })
-    setUpdateInfo(targetInfo)
-    updateStatusRef.current = 'downloading'
-    setUpdateStatus('downloading')
-    setUpdateMessage('正在下载新版本安装包，请稍候…')
-    setUpdateProgress({ total: targetInfo.asset.size, current: 0 })
-    try {
-      await downloadTVUpdate(targetInfo, (total, current) => {
-        if (mountedRef.current) setUpdateProgress({ total, current })
-      })
-      if (!mountedRef.current) return
-      updateStatusRef.current = 'downloaded'
-      setUpdateStatus('downloaded')
-      setUpdateMessage(tvText.updateDownloaded)
-      focusUpdateButton()
-    } catch (err: unknown) {
-      if (!mountedRef.current) return
-      updateStatusRef.current = 'error'
-      setUpdateStatus('error')
-      setUpdateMessage(getUpdateErrorText(err))
-      focusUpdateButton()
-    }
-  }
-
-  const handleInstallUpdate = async() => {
-    updateStatusRef.current = 'installing'
-    setUpdateStatus('installing')
-    setUpdateMessage(tvText.installConfirmTip)
-    try {
-      await installTVUpdate(getDownloadedTVUpdatePath())
-      if (!mountedRef.current) return
-      updateStatusRef.current = 'downloaded'
-      setUpdateStatus('downloaded')
-    } catch (err: unknown) {
-      if (!mountedRef.current) return
-      updateStatusRef.current = 'error'
-      setUpdateStatus('error')
-      setUpdateMessage(getUpdateErrorText(err))
-    }
-  }
-
-  const handleUpdatePress = async() => {
-    switch (updateStatus) {
-      case 'checking':
-      case 'downloading':
-      case 'installing':
-        return
-      case 'available':
-        await handleDownloadUpdate()
-        return
-      case 'downloaded':
-        await handleInstallUpdate()
-        return
-      case 'error':
-        if (updateInfo) await handleDownloadUpdate(updateInfo)
-        else await handleCheckUpdate()
-        return
-      default:
-        await handleCheckUpdate()
-    }
-  }
-
-  const applyPendingUpdateRef = useRef<(pending: PendingTVUpdateAction) => void>(() => { })
-  applyPendingUpdateRef.current = (pending: PendingTVUpdateAction) => {
-    // 若音源管理浮层或二维码弹层正好打开，先收起避免遮挡更新进度并释放遮罩让路计数
-    qrOpenSeqRef.current += 1
-    setSourceModalVisible(false)
-    setLanRunning(false)
-    setQrImage('')
-    setQrUrl('')
-    setUpdateInfo(pending.info)
-    focusUpdateButton()
-    if (updateStatusRef.current === 'downloading' || updateStatusRef.current === 'installing') return
-    if (updateStatusRef.current === 'downloaded' && updateInfo?.version === pending.info.version && getDownloadedTVUpdatePath()) return
-    if (pending.autoDownload) {
-      void handleDownloadUpdate(pending.info)
-      return
-    }
-    updateStatusRef.current = 'available'
-    setUpdateStatus('available')
-    setUpdateMessage(tvText.updateAvailable)
-  }
-
-  useEffect(() => {
-    const initialPending = consumePendingTVUpdateAction()
-    if (initialPending) applyPendingUpdateRef.current(initialPending)
-    const onPendingUpdate = () => {
-      if (!mountedRef.current || !isActiveTVFocusScope(componentId)) return
-      const pending = consumePendingTVUpdateAction()
-      if (pending) applyPendingUpdateRef.current(pending)
-    }
-    global.app_event.on('tvPendingUpdateReady', onPendingUpdate)
-    return () => { global.app_event.off('tvPendingUpdateReady', onPendingUpdate) }
-  }, [componentId])
 
   // 手机互联会话状态（v1.9.25 全局单例化：二维码只是展示窗口，会话独立于本组件存活）
   const [tvLanSession, setTvLanSessionState] = useState({ running: false, url: '', phoneConnected: false })
@@ -731,29 +495,9 @@ function TVSettings({
       ? (tvLanSession.phoneConnected ? '二维码 · 互联中' : '二维码 · 等待扫码')
       : '手机扫码导入'
 
-  const handleOpenProjectQr = () => {
-    showTVDialog({
-      title: 'ZL-Music TV 项目主页',
-      message: `当前版本：v${TV_CURRENT_VERSION}\n\n使用手机扫描右侧二维码即可直达 GitHub 项目主页，查看全部 Releases 更新日志、历史安装包与常见使用问题解答。\n\n项目地址：\n${GITHUB_PROJECT_URL}`,
-      qrCode: {
-        url: GITHUB_PROJECT_URL,
-        title: '扫码访问 GitHub 项目',
-        caption: 'kaosZL / ZL_Musicos',
-      },
-      buttons: [{ label: tvText.knowIt, tone: 'primary', autoFocus: true }],
-    })
-  }
-
-  const updateMetaLine = updateInfo
-    ? `${tvText.latestVersion}${dot}v${updateInfo.version}${dot}${updateInfo.asset.abi}${dot}${formatUpdateSize(updateInfo.asset.size)}${updateProgressText ? `${dot}${updateProgressText}` : ''}`
-    : `${tvText.appUpdateDesc}${dot}长按 OK 扫码访问 GitHub 项目`
-  const updateStatusLine = updateMessage || (updateInfo ? tvText.installConfirmTip : '')
-  const updateHighlight = updateStatus === 'available' || updateStatus === 'downloaded'
-
   const sourceRowHandle = sourceRowFocus.getNodeHandle() ?? undefined
   const qualityRowHandle = qualityRowFocus.getNodeHandle() ?? undefined
   const lanRowHandle = lanRowFocus.getNodeHandle() ?? undefined
-  const updateRowHandle = updateRowFocus.getNodeHandle() ?? undefined
 
   const contentBody = (
     <>
@@ -768,7 +512,7 @@ function TVSettings({
       >
         <View style={styles.header}>
           <TVText variant="pageTitle" style={styles.title}>{tvText.settings}</TVText>
-          <TVText variant="body" color={palette.subtext} style={styles.subtitle}>音源管理、音质选择、手机互联与应用更新 · 按 OK 立即操作</TVText>
+          <TVText variant="body" color={palette.subtext} style={styles.subtitle}>音源管理、音质選擇與手機互聯 · 按 OK 立即操作</TVText>
         </View>
 
         <View onLayout={event => { panelTopRef.current = event.nativeEvent.layout.y }}>
@@ -783,7 +527,7 @@ function TVSettings({
                     activeSource ? { backgroundColor: palette.accentBg, borderColor: palette.accentBorder } : null,
                   ]}
                   focusStyle={{ backgroundColor: palette.focusSurfaceBg, borderColor: palette.focusSurfaceBorder }}
-                  hasTVPreferredFocus={!embedded && !openedForUpdate}
+                  hasTVPreferredFocus={!embedded}
                   onTVFocusChange={focused => { if (focused) revealSettingRow('source') }}
                   onPress={() => { setSourceModalVisible(true) }}
                   nextFocusUp={getActiveTabHandle() ?? undefined}
