@@ -21,12 +21,12 @@ export {
 export type TVStartupTab = 'home' | 'new' | 'mylist' | 'search' | 'preferences' | 'settings'
 
 export const TV_STARTUP_TAB_OPTIONS: ReadonlyArray<{ id: TVStartupTab, label: string }> = [
-  { id: 'home', label: '推荐' },
-  { id: 'new', label: '音乐馆' },
-  { id: 'mylist', label: '我的歌单' },
-  { id: 'search', label: '搜索' },
+  { id: 'home', label: '推薦' },
+  { id: 'new', label: '音樂館' },
+  { id: 'mylist', label: '我的歌單' },
+  { id: 'search', label: '搜尋' },
   { id: 'preferences', label: '偏好' },
-  { id: 'settings', label: '设置' },
+  { id: 'settings', label: '設定' },
 ]
 
 export type TVPreferenceKey =
@@ -58,65 +58,65 @@ export interface TVPreferenceGroup {
 export const TV_PREFERENCE_GROUPS: TVPreferenceGroup[] = [
   {
     id: 'playback_visual',
-    title: '播放与外观',
-    subtitle: '控制全局主题外观、播放信息展示与后台播放策略',
+    title: '播放與外觀',
+    subtitle: '控制全域性主題外觀、播放資訊展示與後臺播放策略',
     items: [
       {
         key: 'tv.themeMode',
         kind: 'themeMode',
-        title: '全局界面主题',
-        desc: '控制整个软件（首页、音乐馆、歌单、搜索、设置与播放页）的外观模式，支持深色、浅色或跟随系统自动切换',
+        title: '全域性介面主題',
+        desc: '控制整個軟體（首頁、音樂館、歌單、搜尋、設定與播放頁）的外觀模式，支持深色、淺色或跟隨系統自動切換',
       },
       {
         key: 'tv.fullscreenLyricSize',
         kind: 'fullscreenLyricSize',
-        title: '全屏歌词字号',
-        desc: '控制播放页全屏歌词的文字大小（全屏歌词中也可按 ↓ 或菜单键随时调节，实时生效）；特大与巨幕自动切为 3 行防裁切',
+        title: '全屏歌詞字號',
+        desc: '控制播放頁全屏歌詞的文字大小（全屏歌詞中也可按 ↓ 或選單鍵隨時調節，即時生效）；特大與巨幕自動切為 3 行防裁切',
       },
       {
         key: 'tv.showPlayerSource',
-        title: '播放页显示音源标识',
-        desc: '在歌手名后展示来源名称（已优化自定义音源名，不再显示内部编号）；关闭后彻底隐藏',
+        title: '播放頁顯示音源標識',
+        desc: '在歌手名後展示來源名稱（已最佳化自定義音源名，不再顯示內部編號）；關閉後徹底隱藏',
       },
       {
         key: 'tv.backgroundPlay',
-        title: '后台继续播放',
-        desc: '开启后按 Home 键回到电视桌面仍保持音乐播放；关闭则切后台自动暂停',
+        title: '後臺繼續播放',
+        desc: '開啟後按 Home 鍵回到電視桌面仍保持音樂播放；關閉則切後臺自動暫停',
       },
     ],
   },
   {
     id: 'control_device',
-    title: '操控与设备适配',
-    subtitle: '面向触屏设备（平板 / 车机）与电视自带输入法的兼容开关',
+    title: '操控與裝置適配',
+    subtitle: '面向觸屏裝置（平板 / 車機）與電視自帶輸入法的相容開關',
     items: [
       {
         key: 'tv.showTouchBackButton',
-        title: '触屏返回按钮（平板 / 车机模式）',
-        desc: '开启后在播放页与各二级页左上角常驻「返回」按钮，无遥控器也能顺畅退回上级界面',
+        title: '觸屏返回按鈕（平板 / 車機模式）',
+        desc: '開啟後在播放頁與各二級頁左上角常駐「返回」按鈕，無遙控器也能順暢退回上級介面',
       },
       {
         key: 'tv.searchSystemIme',
-        title: '搜索框调用电视自带输入法',
-        desc: '开启后遥控器可选中搜索框按 OK 唤起系统输入法（默认关闭走内置键盘，搜索页亦支持手机扫码输歌）',
+        title: '搜尋框呼叫電視自帶輸入法',
+        desc: '開啟後遙控器可選中搜尋框按 OK 喚起系統輸入法（預設關閉走內建鍵盤，搜尋頁亦支持手機掃碼輸歌）',
       },
     ],
   },
   {
     id: 'source_startup',
-    title: '音源与启动',
-    subtitle: '管理默认啟動頁與冷啟動音源恢復',
+    title: '音源與啟動',
+    subtitle: '管理預設啟動頁與冷啟動音源恢復',
     items: [
       {
         key: 'tv.startupTab',
         kind: 'startupTab',
-        title: '默认启动页',
-        desc: '设置每次打开软件后默认进入的页面（对应顶部导航栏 6 个主页面，下次冷启动生效）',
+        title: '預設啟動頁',
+        desc: '設定每次開啟軟體後預設進入的頁面（對應頂部導航欄 6 個主頁面，下次冷啟動生效）',
       },
       {
         key: 'tv.rememberLastSource',
-        title: '启动时记住上次使用的音源',
-        desc: '开启后重启 App 自动恢复上次选中的自定义/预置音源；若已删除则自动回退到可用预置源',
+        title: '啟動時記住上次使用的音源',
+        desc: '開啟後重啟 App 自動恢復上次選中的自定義/預置音源；若已刪除則自動回退到可用預置源',
       },
 
     ],
