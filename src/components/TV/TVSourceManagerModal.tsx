@@ -49,7 +49,7 @@ const TVSourceManagerModal = ({
   const [rowIdx, setRowIdx] = useState(0)
   // col: 0 = 整行（短按切换使用 / 长按管理），1 = 右侧「管理」按钮
   const [rowCol, setRowCol] = useState<0 | 1>(0)
-  // footerIdx: 0 = 手机扫码导入，1 = 本机汇入，2 = 完成
+  // footerIdx: 0 = 手機掃碼匯入，1 = 本機匯入，2 = 完成
   const [footerIdx, setFooterIdx] = useState<0 | 1 | 2>(2)
 
   const zoneRef = useRef<FocusZone>('list')
@@ -304,8 +304,8 @@ const TVSourceManagerModal = ({
             <TVText variant="sectionTitle" style={styles.title}>音源管理</TVText>
             <TVText variant="caption" color={palette.subtext}>
               {sources.length > 0
-                ? `共 ${sources.length} 个可用音源 · OK 切换使用 · 按右键或长按 OK 管理/删除 · 返回键关闭`
-                : '当前没有可用音源 · 可点击下方「手机扫码导入」添加音源脚本'}
+                ? `共 ${sources.length} 個可用音源 · OK 切換使用 · 按右鍵或長按 OK 管理／刪除 · 返回鍵關閉`
+                : '目前沒有可用音源 · 可按下方「手機掃碼匯入」新增音源指令碼'}
             </TVText>
           </View>
         </View>
@@ -323,8 +323,8 @@ const TVSourceManagerModal = ({
           >
             {sources.length === 0 ? (
               <View style={styles.emptyBox}>
-                <TVText variant="body" color={palette.subtext}>暂无可用音源</TVText>
-                <TVText variant="caption" color={palette.dimText}>按 OK 打开手机扫码页即可导入自定义音源脚本</TVText>
+                <TVText variant="body" color={palette.subtext}>暫無可用音源</TVText>
+                <TVText variant="caption" color={palette.dimText}>按 OK 開啟手機掃碼頁即可匯入自訂音源指令碼</TVText>
               </View>
             ) : sources.map((src, index) => {
               const rowFocused = zone === 'list' && rowIdx === index && rowCol === 0
@@ -430,7 +430,7 @@ const TVSourceManagerModal = ({
               ]}
               numberOfLines={1}
             >
-              手机扫码导入新音源
+              手機掃碼匯入新音源
             </Text>
           </Pressable>
           <Pressable
