@@ -12,7 +12,7 @@ public final class InstrumentalNative {
   static {
     boolean loaded;
     try {
-      System.loadLibrary("sherpa-onnx-jni");
+      System.loadLibrary("uvr-source-separation-jni");
       loaded = true;
     } catch (UnsatisfiedLinkError | SecurityException error) {
       loaded = false;
