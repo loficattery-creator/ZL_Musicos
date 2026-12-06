@@ -119,12 +119,12 @@ export const buildPlayerLayout = (screenWidth: number, screenHeight: number, met
     dockOverlay: {
       left: offsetX + s(48),
       right: offsetX + s(48),
-      top: offsetY + s(538),
+      top: offsetY + s(510),
       bottom: 0,
     },
     dockControls: {
       right: s(80),
-      top: -s(26),
+      top: s(2),
     },
     controlSmall: Math.max(34, s(42)),
     controlPrimary: Math.max(42, s(52)),
