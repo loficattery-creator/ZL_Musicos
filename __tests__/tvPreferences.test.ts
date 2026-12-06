@@ -20,10 +20,10 @@ import {
   resolveEffectiveTVTheme,
 } from '../src/theme/tvPalette'
 
-test('偏好注册表：包含全部 9 项开关且 key 唯一无重复', () => {
+test('偏好注册表：包含全部 8 项开关且 key 唯一无重复', () => {
   const keys = TV_PREFERENCE_GROUPS.flatMap(group => group.items.map(item => item.key))
   eq(keys.length, 8)
-  eq(new Set(keys).size, 9)
+  eq(new Set(keys).size, 8)
   eq(keys, [
     'tv.themeMode',
     'tv.fullscreenLyricSize',
