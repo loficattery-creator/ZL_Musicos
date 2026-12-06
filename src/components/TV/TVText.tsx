@@ -1,7 +1,8 @@
-import { memo, type PropsWithChildren } from 'react'
+import { Children, memo, type PropsWithChildren } from 'react'
 import { Text, type TextProps, type TextStyle } from 'react-native'
 import { tvFont, tvTokens } from '@/theme/tv'
 import { useTVTheme } from '@/theme/tvTheme'
+import { tranditionalize } from '@/utils/simplify-chinese-main'
 
 interface Props extends TextProps {
   variant?: 'brand' | 'pageTitle' | 'sectionTitle' | 'cardTitle' | 'body' | 'caption' | 'meta'
@@ -39,6 +40,10 @@ const variants: Record<NonNullable<Props['variant']>, TextStyle> = {
 const TVText = ({ variant = 'body', color, style, children, ...props }: PropsWithChildren<Props>) => {
   const palette = useTVTheme()
   const defaultColor = variant === 'caption' || variant === 'meta' ? palette.subtext : palette.text
+  // TV 共用文字出口：統一轉換介面與動態內容中的簡體中文；歌詞舞台不使用 TVText，維持來源原文。
+  const localizedChildren = Children.map(children, child =>
+    typeof child === 'string' ? tranditionalize(child) : child,
+  )
   return (
     <Text
       style={[
@@ -48,7 +53,7 @@ const TVText = ({ variant = 'body', color, style, children, ...props }: PropsWit
       ]}
       {...props}
     >
-      {children}
+      {localizedChildren}
     </Text>
   )
 }
