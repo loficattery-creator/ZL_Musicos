@@ -1,0 +1,73 @@
+name: Audit sherpa-onnx Android binaries
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  audit-arm64:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download official sherpa-onnx v2.0.3 Android archive
+        shell: bash
+        run: |
+          set -euo pipefail
+          URL="https://github.com/k2-fsa/sherpa-onnx/releases/download/v2.0.3/sherpa-onnx-v2.0.3-android.tar.bz2"
+          EXPECTED="2a30b222abae6d5cf544df2f1ba0b8fcf896c12118151ee7a25569565e2fbebb"
+          curl --fail --location --retry 3 "$URL" -o sherpa-onnx-android.tar.bz2
+          echo "$EXPECTED  sherpa-onnx-android.tar.bz2" | sha256sum --check
+          mkdir -p extracted
+          tar -xjf sherpa-onnx-android.tar.bz2 -C extracted
+          echo "Archive file listing:"
+          find extracted -maxdepth 6 -type f | sort | tee archive-files.txt
+          echo "Shared libraries:"
+          find extracted -type f -name '*.so' | sort | tee shared-libraries.txt
+          test -s shared-libraries.txt
+
+      - name: Inspect ELF architecture and source-separation symbols
+        shell: bash
+        run: |
+          set -euo pipefail
+          sudo apt-get update
+          sudo apt-get install -y binutils
+          mkdir -p audit
+          REQUIRED=(
+            SherpaOnnxCreateOfflineSourceSeparation
+            SherpaOnnxOfflineSourceSeparationProcess
+            SherpaOnnxDestroyOfflineSourceSeparation
+            SherpaOnnxDestroySourceSeparationOutput
+          )
+          MATCHED=0
+          while IFS= read -r LIB; do
+            echo "===== $LIB ====="
+            file "$LIB" | tee -a audit/elf-report.txt
+            readelf -h "$LIB" | grep -E 'Class:|Machine:' | tee -a audit/elf-report.txt
+            if readelf -h "$LIB" | grep -q 'AArch64'; then
+              MATCHED=1
+              readelf -Ws "$LIB" > "audit/$(basename "$LIB").symbols.txt"
+            fi
+          done < shared-libraries.txt
+          test "$MATCHED" -eq 1
+          SYMBOL_FILES=$(find audit -name '*.symbols.txt' -type f)
+          test -n "$SYMBOL_FILES"
+          for SYMBOL in "${REQUIRED[@]}"; do
+            if ! grep -hE "[[:space:]]${SYMBOL}$" $SYMBOL_FILES >/dev/null; then
+              echo "::error::Missing required C API symbol: $SYMBOL"
+              exit 1
+            fi
+            echo "Found: $SYMBOL"
+          done
+
+      - name: Publish binary audit report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: sherpa-onnx-v2.0.3-android-arm64-binary-audit
+          path: |
+            archive-files.txt
+            shared-libraries.txt
+            audit/
+          if-no-files-found: warn
+          retention-days: 14
