@@ -28,7 +28,7 @@
 - 專案：https://github.com/k2-fsa/sherpa-onnx
 - UVR 模型與下載說明：https://k2-fsa.github.io/sherpa/onnx/source-separation/models.html
 - C API：https://github.com/k2-fsa/sherpa-onnx/blob/master/sherpa-onnx/c-api/docs/source-separation.dox
-- 官方模型候選：UVR_MDXNET_9482.onnx（約 28.3 MB，從 sherpa-onnx 的 source-separation-models release 取得）。
+- 官方 C API 範例以 `UVR-MDX-NET-Voc_FT.onnx` 建立 `SherpaOnnxOfflineSourceSeparation`，輸出 stems 順序為 vocals、non-vocals。
 - 官方文件示例支援 WAV；MP3 等格式需先解碼成 16-bit PCM WAV，44.1 kHz、雙聲道。現有 package.json 沒有 FFmpegKit，因此第一版優先評估 Android MediaExtractor/MediaCodec 解碼；遇到不支援編碼再評估加入精簡解碼器，不能假設 FFmpegKit 已存在。
 
 ## 模型下載與完整性
@@ -84,3 +84,13 @@
 - sherpa-onnx 官方支援 Android / UVR 不代表本專案已完成整合；必須實際建置及裝置測試。
 - 模型 release asset 的固定版本及 SHA-256 尚待下載核對，未核對前不得宣稱模型下載／校驗已完成。
 - 第一版不承諾直接處理所有線上音源；必須先驗證各音源能否取得完整音訊檔。
+
+
+## 2026-12-07 官方 API 核對補充
+
+- sherpa-onnx 官方 C API 文件確認 UVR 模型設定欄位為 `config.model.uvr.model`。
+- 官方範例使用 `SherpaOnnxCreateOfflineSourceSeparation` 及 `SherpaOnnxOfflineSourceSeparationProcessWithCallback`。
+- 官方輸出 `num_stems`，範例 stem 順序為 `uvr-vocals`、`uvr-non-vocals`；伴奏切換應播放第二軌 non-vocals。
+- 官方 Android AAR 文件指出需從對應版本的 Android 發行套件取得 JNI libraries，再建置 `sherpa_onnx-release.aar`；目前不能假設可直接由 Maven Central 加入單一 dependency。
+- 官方測試 WAV 與模型皆來自 sherpa-onnx 的 source-separation-models release。Android 整合前需先固定 sherpa-onnx release 版本、下載 AAR/JNI、核對模型 checksum，並以實際 APK 建置驗證。
+- 以上是 API 與整合路徑核對，不代表本專案已完成 Native Module 或裝置端推論。
