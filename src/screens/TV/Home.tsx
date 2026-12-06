@@ -49,8 +49,6 @@ import TVMyList from './MyList'
 import TVSearch from './Search'
 import TVPreferences from './Preferences'
 import TVSettings, { isTVSettingsScreenActive } from './Settings'
-import { checkTVUpdate, isTVUpdateDownloading, setPendingTVUpdateAction } from './update'
-import { buildTVUpdateDialogMessage, resolveTVUpdateQrUrl, shouldShowAutoUpdatePrompt } from './updateUrlChain'
 import {
   resolveStartupTabAction,
   resolveTVStartupTab,
@@ -92,7 +90,6 @@ function TVHome({ componentId }: { componentId: string }) {
   const pactAccepted = useSettingValue('tv.pactAccepted')
   const pactAcceptedRef = useRef(pactAccepted)
   pactAcceptedRef.current = pactAccepted
-  const autoCheckUpdate = useSettingValue('tv.autoCheckUpdate')
   const startupTab = resolveTVStartupTab(useSettingValue('tv.startupTab'))
 
   // ── 方案 C 单容器 6-Tab 主壳状态 ───────────────────────────────────────────
@@ -423,89 +420,6 @@ function TVHome({ componentId }: { componentId: string }) {
     if (!isTV) return
     return registerTVBack({ z: 10, componentId, handler: handleShellBack })
   }, [componentId, handleShellBack, isTV])
-
-  // 冷启动 10 秒自动静默检查更新（v1.9.28 / v1.9.31 升级）
-  useEffect(() => {
-    if (!shouldRunStartupAutoUpdate({
-      pactAccepted,
-      autoCheckUpdate,
-      alreadyCheckedThisSession: startupUpdateCheckedThisSession,
-    })) return
-
-    let cancelled = false
-    let deferTimer: ReturnType<typeof setTimeout> | null = null
-
-    const timer = setTimeout(() => {
-      if (cancelled || !mountedRef.current || startupUpdateCheckedThisSession) return
-      if (!settingState.setting['tv.pactAccepted'] || !settingState.setting['tv.autoCheckUpdate']) return
-      if (isTVPactModalVisible() || isTVUpdateDownloading()) return
-
-      startupUpdateCheckedThisSession = true
-      void checkTVUpdate().then(result => {
-        if (cancelled || !mountedRef.current || !result.hasUpdate || !result.info || isTVUpdateDownloading()) return
-        const latestInfo = result.info
-        if (!shouldShowAutoUpdatePrompt(latestInfo.version, settingState.setting['tv.ignoredUpdateVersion'])) return
-
-        let tries = 0
-        const presentWhenIdle = () => {
-          if (cancelled || !mountedRef.current || isTVUpdateDownloading()) return
-          // 不仅检查 TVDialog，也检查 isTVDialogActive()（避免在全屏歌词或二维码弹层期间叠弹）
-          if (isTVDialogVisible() || isTVDialogActive() || isTVPactModalVisible()) {
-            if (++tries > 10) return
-            deferTimer = setTimeout(presentWhenIdle, 2000)
-            return
-          }
-          showTVDialog({
-            title: `发现新版本 v${latestInfo.version}`,
-            message: buildTVUpdateDialogMessage({
-              currentVersion: latestInfo.currentVersion,
-              version: latestInfo.version,
-              sizeBytes: latestInfo.asset.size,
-              body: latestInfo.body,
-              fromSettings: false,
-            }),
-            qrCode: {
-              url: resolveTVUpdateQrUrl(latestInfo.releaseUrl),
-              title: '扫码查看详细更新',
-              caption: 'GitHub Releases · 项目主页',
-            },
-            buttons: [
-              {
-                label: '忽略',
-                tone: 'dark',
-                onPress: () => {
-                  updateSetting({ 'tv.ignoredUpdateVersion': latestInfo.version })
-                },
-              },
-              {
-                label: '去更新',
-                tone: 'primary',
-                autoFocus: true,
-                onPress: () => {
-                  if (settingState.setting['tv.ignoredUpdateVersion']) {
-                    updateSetting({ 'tv.ignoredUpdateVersion': '' })
-                  }
-                  setPendingTVUpdateAction({ info: latestInfo, autoDownload: true })
-                  if (isTVSettingsScreenActive()) {
-                    global.app_event.tvPendingUpdateReady()
-                    return
-                  }
-                  requestTVMainTab('settings', { focusContent: true })
-                },
-              },
-            ],
-          })
-        }
-        presentWhenIdle()
-      }).catch(() => { })
-    }, STARTUP_UPDATE_DELAY_MS)
-
-    return () => {
-      cancelled = true
-      clearTimeout(timer)
-      if (deferTimer) clearTimeout(deferTimer)
-    }
-  }, [autoCheckUpdate, componentId, pactAccepted])
 
   useTVRemoteActions({
     playPause: () => {
