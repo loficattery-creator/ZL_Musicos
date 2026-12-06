@@ -2,6 +2,9 @@ name: Audit sherpa-onnx Android binaries
 
 on:
   workflow_dispatch:
+  push:
+    branches:
+      - feature/ai-instrumental-mode
 
 permissions:
   contents: read
