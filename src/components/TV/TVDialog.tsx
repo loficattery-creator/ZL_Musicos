@@ -12,6 +12,7 @@ import {
 } from './tvDialogState'
 import TVText from './TVText'
 import { tvFont, tvSize } from '@/theme/tv'
+import { tranditionalize } from '@/utils/simplify-chinese-main'
 import { useTVTheme, type TVPalette } from '@/theme/tvTheme'
 
 export {
@@ -253,7 +254,7 @@ const TVDialog = ({ visible, title, message, qrCode, buttons, onDismiss, resetKe
           ]}
           numberOfLines={1}
         >
-          {button.label}
+          {tranditionalize(button.label)}
         </Text>
       </Pressable>
     )
