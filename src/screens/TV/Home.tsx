@@ -48,7 +48,7 @@ import TVHistory from './History'
 import TVMyList from './MyList'
 import TVSearch from './Search'
 import TVPreferences from './Preferences'
-import TVSettings, { isTVSettingsScreenActive } from './Settings'
+import TVSettings from './Settings'
 import {
   resolveStartupTabAction,
   resolveTVStartupTab,
