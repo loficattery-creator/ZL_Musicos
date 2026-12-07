@@ -1,9 +1,8 @@
-import { Alert, NativeModules, Text, TouchableOpacity } from 'react-native'
+import { Alert, NativeModules, StyleSheet, Text, TouchableOpacity } from 'react-native'
 import { getCurrentTrack } from '@/plugins/player/playList'
 import { usePlayMusicInfo } from '@/store/player/hook'
 import { useTheme } from '@/store/theme/hook'
 import { useEffect, useState } from 'react'
-import { createStyle } from '@/utils/tools'
 
 type CachedStem = { originalUri: string; accompanimentUri: string }
 const stemCache = new Map<string, CachedStem>()
@@ -96,7 +95,7 @@ const InstrumentalBtn = ({ size }: { size: number }) => {
   )
 }
 
-const styles = createStyle({
+const styles = StyleSheet.create({
   button: {
     justifyContent: 'center',
     alignItems: 'center',
