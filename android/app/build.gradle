@@ -103,6 +103,13 @@ def verName = npmPackageJson["version"]
 def applicationName = npmPackageJson["name"]
 
 android {
+    // UVR / sherpa-onnx native libraries staged by the AI accompaniment build workflow.
+    sourceSets {
+        main {
+            jniLibs.srcDirs += ['src/main/third_party/sherpa-onnx/jniLibs']
+        }
+    }
+
     ndkVersion rootProject.ext.ndkVersion
 
     buildToolsVersion rootProject.ext.buildToolsVersion
