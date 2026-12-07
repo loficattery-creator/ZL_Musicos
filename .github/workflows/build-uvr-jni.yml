@@ -47,12 +47,12 @@ jobs:
           echo "$EXPECTED  sherpa-onnx-android.tar.bz2" | sha256sum --check
           mkdir -p extracted
           tar -xjf sherpa-onnx-android.tar.bz2 -C extracted
-          HEADER="$(find extracted -type f -path '*/sherpa-onnx/c-api/c-api.h' -print -quit)"
-          test -n "$HEADER"
-          HEADER_ROOT="${HEADER%/sherpa-onnx/c-api/c-api.h}"
           DEST="android/app/src/main/third_party/sherpa-onnx"
-          mkdir -p "$DEST/include" "$DEST/jniLibs/arm64-v8a"
-          cp -a "$HEADER_ROOT/sherpa-onnx" "$DEST/include/"
+          mkdir -p "$DEST/include/sherpa-onnx/c-api" "$DEST/jniLibs/arm64-v8a"
+          curl --fail --location --retry 3 \
+            "https://raw.githubusercontent.com/k2-fsa/sherpa-onnx/v2.0.3/sherpa-onnx/c-api/c-api.h" \
+            -o "$DEST/include/sherpa-onnx/c-api/c-api.h"
+          test -s "$DEST/include/sherpa-onnx/c-api/c-api.h"
           while IFS= read -r LIB; do
             if file "$LIB" | grep -q 'ARM aarch64'; then
               cp "$LIB" "$DEST/jniLibs/arm64-v8a/"
