@@ -3,13 +3,16 @@ import { getCurrentTrack } from '@/plugins/player/playList'
 import { usePlayMusicInfo } from '@/store/player/hook'
 import { useTheme } from '@/store/theme/hook'
 import { useEffect, useState } from 'react'
+import Focusable from '@/components/TV/Focusable'
 
 type CachedStem = { originalUri: string; accompanimentUri: string }
 const stemCache = new Map<string, CachedStem>()
 let activeTrackId: string | null = null
 let requestToken = 0
 
-const InstrumentalBtn = ({ size }: { size: number }) => {
+type InstrumentalBtnProps = { size: number; tv?: boolean; focusRef?: any; nextFocusLeft?: number; nextFocusRight?: number; onTVFocusChange?: (focused: boolean) => void }
+
+const InstrumentalBtn = ({ size, tv = false, focusRef, nextFocusLeft, nextFocusRight, onTVFocusChange }: InstrumentalBtnProps) => {
   const theme = useTheme()
   const playMusicInfo = usePlayMusicInfo()
   const [busy, setBusy] = useState(false)
@@ -78,18 +81,27 @@ const InstrumentalBtn = ({ size }: { size: number }) => {
     }
   }
 
+  const label = busy ? '處理中' : active ? '伴奏中' : '伴奏'
+  if (tv) {
+    return (
+      <Focusable
+        ref={focusRef}
+        style={{ width: size, height: size, borderRadius: size / 2, borderWidth: 2, borderColor: 'rgba(255,255,255,0.16)', backgroundColor: 'rgba(255,255,255,0.10)', alignItems: 'center', justifyContent: 'center' }}
+        focusStyle={{ backgroundColor: '#F7F9FC', borderColor: '#FFFFFF', transform: [{ scale: 1.08 }] }}
+        onPress={() => { void handlePress() }}
+        onTVFocusChange={onTVFocusChange}
+        nextFocusLeft={nextFocusLeft}
+        nextFocusRight={nextFocusRight}
+        disabled={busy}
+        accessibilityLabel='AI 伴奏'
+      >
+        {focused => <Text style={{ color: focused ? '#141824' : '#FFFFFF', fontSize: Math.max(11, size * 0.25), fontWeight: '700' }}>{label}</Text>}
+      </Focusable>
+    )
+  }
   return (
-    <TouchableOpacity
-      style={{ ...styles.button, width: size * 1.35, height: size }}
-      activeOpacity={0.65}
-      onPress={() => { void handlePress() }}
-      disabled={busy}
-      accessibilityRole='button'
-      accessibilityLabel='AI 伴奏'
-    >
-      <Text style={{ color: active ? theme['c-primary'] : theme['c-button-font'], fontSize: Math.max(12, size * 0.28), fontWeight: '600' }}>
-        {busy ? '處理中' : active ? '伴奏中' : '伴奏'}
-      </Text>
+    <TouchableOpacity style={{ ...styles.button, width: size * 1.35, height: size }} activeOpacity={0.65} onPress={() => { void handlePress() }} disabled={busy} accessibilityRole='button' accessibilityLabel='AI 伴奏'>
+      <Text style={{ color: active ? theme['c-primary'] : theme['c-button-font'], fontSize: Math.max(12, size * 0.28), fontWeight: '600' }}>{label}</Text>
     </TouchableOpacity>
   )
 }
