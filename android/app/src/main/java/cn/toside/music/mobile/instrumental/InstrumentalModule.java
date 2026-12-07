@@ -40,7 +40,7 @@ public final class InstrumentalModule extends ReactContextBaseJavaModule {
             getReactApplicationContext().getFilesDir());
         WritableMap result = Arguments.createMap();
         result.putBoolean("ready", true);
-        result.putLong("sizeBytes", model.length());
+        result.putDouble("sizeBytes", (double) model.length());
         promise.resolve(result);
       } catch (Exception error) {
         promise.reject("E_MODEL_DOWNLOAD", error.getMessage(), error);
