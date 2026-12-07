@@ -3,7 +3,8 @@ package cn.toside.music.mobile.instrumental;
 /**
  * Thin declaration matching uvr_source_separation_jni.cpp.
  *
- * The native library is not packaged yet. Call isAvailable() before invoking
+ * The Android arm64 native library is staged into the app's jniLibs directory
+ * by the audited native-build workflow. Call isAvailable() before invoking
  * nativeSeparate(); a false result must leave normal playback unchanged.
  */
 public final class InstrumentalNative {
