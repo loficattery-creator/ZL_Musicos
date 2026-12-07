@@ -26,9 +26,9 @@ public final class InstrumentalModule extends ReactContextBaseJavaModule {
     status.putBoolean("modelReady", model.isFile() && model.length() > 0);
     status.putBoolean("inferenceAvailable", InstrumentalNative.isAvailable());
     status.putBoolean("audioDecodeReady", true);
-    status.putBoolean("separationReady", false);
+    status.putBoolean("separationReady", InstrumentalNative.isAvailable() && model.isFile() && model.length() > 0);
     status.putString("engine", "sherpa-onnx-uvr-mdx-net");
-    status.putString("reason", "player-source-switch-integration-pending");
+    status.putString("reason", InstrumentalNative.isAvailable() && model.isFile() && model.length() > 0 ? "ready-for-local-audio" : (!InstrumentalNative.isAvailable() ? "native-engine-unavailable" : "model-not-installed"));
     promise.resolve(status);
   }
 
