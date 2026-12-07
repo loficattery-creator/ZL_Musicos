@@ -17,7 +17,7 @@ import java.nio.ByteOrder;
  * decoder output and caps duration to avoid unbounded allocations on TV devices.
  */
 public final class InstrumentalAudioDecoder {
-  private static final long MAX_DECODED_BYTES = 160L * 1024L * 1024L;
+  private static final long MAX_DECODED_BYTES = 48L * 1024L * 1024L;
   private static final long TIMEOUT_US = 10_000L;
 
   public static final class DecodedAudio {
