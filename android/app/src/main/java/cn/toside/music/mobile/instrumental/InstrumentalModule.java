@@ -32,6 +32,22 @@ public final class InstrumentalModule extends ReactContextBaseJavaModule {
     promise.resolve(status);
   }
 
+  @ReactMethod
+  public void downloadModel(Promise promise) {
+    worker.execute(() -> {
+      try {
+        File model = InstrumentalModelManager.ensureModel(
+            getReactApplicationContext().getFilesDir());
+        WritableMap result = Arguments.createMap();
+        result.putBoolean("ready", true);
+        result.putLong("sizeBytes", model.length());
+        promise.resolve(result);
+      } catch (Exception error) {
+        promise.reject("E_MODEL_DOWNLOAD", error.getMessage(), error);
+      }
+    });
+  }
+
   /** Decodes a local/content URI, separates it, and writes only the non-vocal stem. */
   @ReactMethod
   public void createAccompaniment(String audioUri, Promise promise) {
