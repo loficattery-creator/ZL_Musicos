@@ -7,7 +7,7 @@ const root = path.resolve(__dirname, '..', 'node_modules', 'react-native-track-p
 const files = {
   playback: path.join(root, 'android/src/main/java/com/guichaguri/trackplayer/service/player/ExoPlayback.java'),
   module: path.join(root, 'android/src/main/java/com/guichaguri/trackplayer/module/MusicModule.java'),
-  js: path.join(root, 'src/trackPlayer.ts')
+
 }
 
 function patch(file, marker, insertion, label) {
@@ -64,23 +64,5 @@ patch(
   'replaceCurrentTrackSource(String sourceUri'
 )
 
-patch(
-  files.js,
-  '// MARK: - Control Center / Notifications API',
-  `async function replaceCurrentTrackSource(sourceUri: string): Promise<void> {
-  if (!isSetupedPlayer) throw new Error('TrackPlayer is not initialized')
-  return TrackPlayer.replaceCurrentTrackSource(sourceUri)
-}
 
-`,
-  'async function replaceCurrentTrackSource(sourceUri'
-)
-
-const exportMarker = '  updateMetadataForTrack,'
-const js = fs.readFileSync(files.js, 'utf8')
-if (!js.includes('  replaceCurrentTrackSource,')) {
-  if (!js.includes(exportMarker)) throw new Error('TrackPlayer JS export anchor missing')
-  fs.writeFileSync(files.js, js.replace(exportMarker, '  replaceCurrentTrackSource,\n' + exportMarker), 'utf8')
-}
-
-console.log('TrackPlayer local-source replacement patch applied')
+console.log('TrackPlayer native source replacement patch applied')
