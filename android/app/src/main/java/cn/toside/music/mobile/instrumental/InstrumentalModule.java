@@ -25,9 +25,13 @@ public final class InstrumentalModule extends ReactContextBaseJavaModule {
         com.facebook.react.bridge.Arguments.createMap();
     status.putBoolean("nativeAvailable", InstrumentalNative.isAvailable());
     status.putBoolean("modelReady", model.isFile() && model.length() > 0);
-    status.putBoolean("separationReady",
-        InstrumentalNative.isAvailable() && model.isFile() && model.length() > 0);
+    // Native inference is present, but the end-to-end audio decode, WAV output,
+    // and player source-switch pipeline are not implemented yet.
+    status.putBoolean("inferenceAvailable", InstrumentalNative.isAvailable());
+    status.putBoolean("audioDecodeReady", false);
+    status.putBoolean("separationReady", false);
     status.putString("engine", "sherpa-onnx-uvr-mdx-net");
+    status.putString("reason", "audio-decode-and-player-integration-pending");
     promise.resolve(status);
   }
 }
