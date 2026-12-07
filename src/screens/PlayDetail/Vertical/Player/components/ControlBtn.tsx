@@ -1,5 +1,6 @@
 import { TouchableOpacity, View } from 'react-native'
 import { Icon } from '@/components/common/Icon'
+import InstrumentalBtn from '@/components/player/InstrumentalBtn'
 import { useTheme } from '@/store/theme/hook'
 // import { useIsPlay } from '@/store/player/hook'
 import { playNext, playPrev, togglePlay } from '@/core/player/player'
@@ -58,6 +59,7 @@ export default () => {
 
   return (
     <View style={containerStyle}>
+      <InstrumentalBtn size={size} />
       <PrevBtn size={size} />
       <TogglePlayBtn size={size}/>
       <NextBtn size={size} />
