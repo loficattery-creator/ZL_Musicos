@@ -1,12 +1,6 @@
 package cn.toside.music.mobile.instrumental;
 
-/**
- * Thin declaration matching uvr_source_separation_jni.cpp.
- *
- * The Android arm64 native library is staged into the app's jniLibs directory
- * by the audited native-build workflow. Call isAvailable() before invoking
- * nativeSeparate(); a false result must leave normal playback unchanged.
- */
+/** JNI bridge to the sherpa-onnx UVR source-separation engine. */
 public final class InstrumentalNative {
   private static final boolean LIBRARY_LOADED;
 
@@ -23,26 +17,16 @@ public final class InstrumentalNative {
 
   private InstrumentalNative() {}
 
-  public static boolean isAvailable() {
-    return LIBRARY_LOADED;
-  }
+  public static boolean isAvailable() { return LIBRARY_LOADED; }
+
+  /** Returns the model's output sample rate, or zero if the engine cannot load. */
+  public static native int nativeGetOutputSampleRate(String modelPath, int numThreads);
 
   /**
-   * @param modelPath absolute path to UVR ONNX model
-   * @param leftChannel normalized PCM float samples in [-1, 1]
-   * @param rightChannel second channel, or null for mono
-   * @param sampleRate decoded input sample rate in Hz
-   * @param numThreads positive inference thread count
-   * @return packed interleaved float samples for each stem, in native order;
-   *         null if engine creation, inference, or output validation fails
-   *
-   * Must be called from a worker thread. The caller must not assume which
-   * returned stem is vocals or accompaniment until model output is verified.
+   * Returns packed interleaved stems in sherpa-onnx order:
+   * index 0 = vocals, index 1 = non-vocals/accompaniment.
+   * Invoke only from a worker thread.
    */
-  public static native float[][] nativeSeparate(
-      String modelPath,
-      float[] leftChannel,
-      float[] rightChannel,
-      int sampleRate,
-      int numThreads);
+  public static native float[][] nativeSeparate(String modelPath, float[] leftChannel,
+      float[] rightChannel, int sampleRate, int numThreads);
 }
