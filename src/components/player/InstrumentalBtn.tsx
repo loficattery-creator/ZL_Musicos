@@ -1,5 +1,4 @@
 import { Alert, NativeModules, Text, TouchableOpacity } from 'react-native'
-import TrackPlayer from 'react-native-track-player'
 import { getCurrentTrack } from '@/plugins/player/playList'
 import { usePlayMusicInfo } from '@/store/player/hook'
 import { useTheme } from '@/store/theme/hook'
@@ -56,7 +55,7 @@ const InstrumentalBtn = ({ size }: { size: number }) => {
         }
         return
       }
-      if (!/^(file|content):\\/\\//i.test(String(track.url))) {
+      if (!(String(track.url).startsWith('file://') || String(track.url).startsWith('content://'))) {
         Alert.alert('AI 伴奏', '目前播放的是線上串流，請先使用已下載的本機音檔')
         return
       }
