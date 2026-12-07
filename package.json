@@ -29,7 +29,8 @@
     "publish": "node publish",
     "sc": "react-native start --reset-cache",
     "build:theme": "node src/theme/themes/createThemes.js",
-    "test": "node scripts/run-tests.mjs"
+    "test": "node scripts/run-tests.mjs",
+    "postinstall": "node scripts/patch-track-player.cjs"
   },
   "engines": {
     "node": ">= 18",
