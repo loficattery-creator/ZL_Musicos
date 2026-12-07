@@ -84,7 +84,6 @@ const InstrumentalBtn = ({ size }: { size: number }) => {
       activeOpacity={0.65}
       onPress={() => { void handlePress() }}
       disabled={busy}
-      focusable
       accessibilityRole='button'
       accessibilityLabel='AI 伴奏'
     >
